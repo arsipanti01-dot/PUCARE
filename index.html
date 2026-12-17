@@ -6,7 +6,9 @@
     <title>PU CARE — Panti Utami Management</title>
     <!-- Favicon Logo PU CARE (menggantikan ikon bumi di tab browser & bookmark) -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23035388'/%3E%3Cstop offset='100%25' stop-color='%230e9aa7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff' stroke='%23035388' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='23' fill='url(%23g)'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='22' fill='%23ffffff'%3EPU%3C/text%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='24' fill='%23ffffff'%3EPU%3C/text%3E%3C/svg%3E">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='24' fill='%23ffffff'%3EPU%3C/text%3E%3C/svg%3E">
+    <link id="pwa-manifest-link" rel="manifest" href="">
+    <meta name="theme-color" content="#035388">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js untuk Grafik Lingkaran Persentase -->
@@ -1108,6 +1110,110 @@
             const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
             document.getElementById('live-clock').textContent = now.toLocaleDateString('id-ID', opts) + ' WIB';
         }
+        // ==================== PWA ICON & MANIFEST GENERATOR ====================
+        // Membuat ikon PNG 192x192 & 512x512 otomatis agar shortcut di HP/Desktop menampilkan logo PU CARE (bukan huruf 'P')
+        function generatePuCareIconPng(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const c = size / 2;
+            const s = size / 200;
+
+            // Background putih penuh dengan sudut membulat lembut
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+
+            // Ring luar biru tua
+            ctx.beginPath();
+            ctx.arc(c, c, 84 * s, 0, Math.PI * 2);
+            ctx.strokeStyle = '#035388';
+            ctx.lineWidth = 6 * s;
+            ctx.stroke();
+
+            // Ring dalam teal
+            ctx.beginPath();
+            ctx.arc(c, c, 72 * s, 0, Math.PI * 2);
+            ctx.strokeStyle = '#14b8a6';
+            ctx.lineWidth = 3 * s;
+            ctx.stroke();
+
+            // Badge centang atas
+            ctx.beginPath();
+            ctx.arc(c, 28 * s, 11 * s, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = '#0e9aa7';
+            ctx.lineWidth = 2.5 * s;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(95 * s, 28 * s);
+            ctx.lineTo(99 * s, 32 * s);
+            ctx.lineTo(106 * s, 24 * s);
+            ctx.strokeStyle = '#0e9aa7';
+            ctx.lineWidth = 2.5 * s;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Busur matahari terbit
+            ctx.beginPath();
+            ctx.arc(c, 74 * s, 26 * s, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.strokeStyle = '#0e9aa7';
+            ctx.lineWidth = 3.5 * s;
+            ctx.stroke();
+
+            // Huruf PU bergradien
+            const grad = ctx.createLinearGradient(50 * s, 60 * s, 150 * s, 120 * s);
+            grad.addColorStop(0, '#035388');
+            grad.addColorStop(1, '#0e9aa7');
+            ctx.fillStyle = grad;
+            ctx.font = `800 ${52 * s}px Inter, Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('PU', c, 94 * s);
+
+            // Garis pembatas
+            ctx.fillStyle = '#035388';
+            ctx.fillRect(54 * s, 120 * s, 92 * s, 3.5 * s);
+
+            // Teks PU CARE
+            ctx.font = `800 ${20 * s}px Inter, Arial, sans-serif`;
+            ctx.fillStyle = '#035388';
+            ctx.fillText('PU CARE', c, 140 * s);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function initPwaManifestAndIcons() {
+            try {
+                const icon192 = generatePuCareIconPng(192);
+                const icon512 = generatePuCareIconPng(512);
+
+                const appleLink = document.getElementById('apple-touch-icon-link');
+                if (appleLink) appleLink.href = icon192;
+
+                const manifest = {
+                    name: 'PU CARE — Panti Utami Management',
+                    short_name: 'PU CARE',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#ffffff',
+                    theme_color: '#035388',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const manifestUrl = URL.createObjectURL(blob);
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) manifestLink.href = manifestUrl;
+            } catch (e) {
+                console.warn('Gagal inisialisasi manifest PWA:', e);
+            }
+        }
+
+        initPwaManifestAndIcons();
         updateGreetingUI();
         setInterval(updateClock, 1000);
         updateClock();
