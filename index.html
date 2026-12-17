@@ -497,8 +497,11 @@
         // Inisialisasi ikon Lucide
         lucide.createIcons();
 
-        // State data utama (disimpan di localStorage) — mulai kosong tanpa data dummy
-        const STORAGE_KEY = 'pu_care_attendance_v2';
+        // Konfigurasi endpoint Google Apps Script Web App HRD
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbztJQsYZ4nVzcFGqJ2I--oFo3gss9PtEcN7p-zB6lMCssm2sW6eY7bHv3hLv6azowOE5g/exec';
+
+        // State data utama (disimpan di localStorage) — gunakan kunci baru agar mulai bersih tanpa data lama/dummy
+        const STORAGE_KEY = 'pu_care_attendance_v3_live';
         let attendanceChart = null;
         let photoBuffers = { masuk: '', pulang: '' };
 
@@ -512,6 +515,27 @@
 
         function saveData(data) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // Helper reset tampilan form & foto agar selalu bersih saat dibuka kembali
+        function resetAttendanceForm(type) {
+            const form = document.getElementById(`form-${type}`);
+            if (form) form.reset();
+            photoBuffers[type] = '';
+            const preview = document.getElementById(`preview-${type}`);
+            const placeholder = document.getElementById(`placeholder-${type}`);
+            if (preview) {
+                preview.src = '';
+                preview.classList.add('hidden');
+            }
+            if (placeholder) {
+                placeholder.classList.remove('hidden');
+            }
+        }
+
+        function resetIzinForm() {
+            const form = document.getElementById('form-izin');
+            if (form) form.reset();
         }
 
         // Navigasi antar View Utama
@@ -539,6 +563,11 @@
                 'tab-izin': 'Izin / Sakit'
             };
             document.getElementById('page-title').textContent = titles[tabId] || 'Dashboard';
+
+            // Reset form & foto saat membuka tab form
+            if (tabId === 'tab-masuk') resetAttendanceForm('masuk');
+            if (tabId === 'tab-pulang') resetAttendanceForm('pulang');
+            if (tabId === 'tab-izin') resetIzinForm();
 
             // Update style tombol desktop
             document.querySelectorAll('.nav-btn-d').forEach(btn => {
@@ -579,18 +608,51 @@
             reader.readAsDataURL(file);
         }
 
-        // Preview foto selfie dari kamera
+        // Kompres & preview foto selfie dari kamera perangkat agar ringan dikirim ke Apps Script
+        function compressImageDataUrl(dataUrl, maxWidth = 800, quality = 0.72) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
         function handleImagePreview(event, type) {
             const file = event.target.files[0];
-            if (!file) return;
+            if (!file) {
+                showModal('Akses Kamera', 'Tidak ada foto yang diambil. Pastikan izin kamera perangkat diaktifkan.', 'warning');
+                return;
+            }
             const reader = new FileReader();
-            reader.onload = e => {
-                photoBuffers[type] = e.target.result;
-                const img = document.getElementById(`preview-${type}`);
-                const ph = document.getElementById(`placeholder-${type}`);
-                img.src = e.target.result;
-                img.classList.remove('hidden');
-                ph.classList.add('hidden');
+            reader.onload = async e => {
+                try {
+                    const compressed = await compressImageDataUrl(e.target.result);
+                    photoBuffers[type] = compressed;
+                    const img = document.getElementById(`preview-${type}`);
+                    const ph = document.getElementById(`placeholder-${type}`);
+                    img.src = compressed;
+                    img.classList.remove('hidden');
+                    ph.classList.add('hidden');
+                } catch {
+                    photoBuffers[type] = e.target.result;
+                    const img = document.getElementById(`preview-${type}`);
+                    const ph = document.getElementById(`placeholder-${type}`);
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    ph.classList.add('hidden');
+                }
+            };
+            reader.onerror = () => {
+                showModal('Gagal Memuat Foto', 'Terjadi kendala saat membaca foto dari kamera. Silakan coba ambil ulang.', 'warning');
             };
             reader.readAsDataURL(file);
         }
@@ -599,23 +661,52 @@
         function getLocationString() {
             return new Promise(resolve => {
                 if (!navigator.geolocation) {
-                    resolve('Lokasi: Apotik Panti Utami');
+                    resolve('Apotik Panti Utami');
                     return;
                 }
                 navigator.geolocation.getCurrentPosition(
                     pos => resolve(`Lat ${pos.coords.latitude.toFixed(4)}, Lng ${pos.coords.longitude.toFixed(4)}`),
                     () => resolve('Apotik Panti Utami (GPS fallback)'),
-                    { timeout: 4000 }
+                    { timeout: 4500 }
                 );
             });
+        }
+
+        // Kirim payload JSON ke Google Apps Script Web App HRD
+        async function sendToAppsScript(payload) {
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return true;
+            } catch (err) {
+                console.error('Gagal mengirim ke Google Apps Script:', err);
+                return false;
+            }
+        }
+
+        function setFormSubmitting(formEl, isSubmitting, defaultText, loadingText) {
+            const btn = formEl ? formEl.querySelector('button[type="submit"]') : null;
+            if (!btn) return;
+            btn.disabled = isSubmitting;
+            btn.innerHTML = isSubmitting
+                ? `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> ${loadingText}`
+                : `<i data-lucide="send" class="w-4 h-4"></i> ${defaultText}`;
+            lucide.createIcons();
         }
 
         // Submit Absen Masuk / Pulang
         async function submitAbsen(event, type) {
             event.preventDefault();
+            const formEl = event.target;
             const data = loadData();
-            const todayStr = new Date().toISOString().split('T')[0];
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
             const formLabel = type === 'masuk' ? 'Absen Masuk' : 'Absen Pulang';
+            const defaultBtnText = type === 'masuk' ? 'Kirim Absen Masuk' : 'Kirim Absen Pulang';
 
             // Validasi Duplikat Harian
             const alreadyExists = data.some(r => r.date === todayStr && r.formStatus === formLabel);
@@ -628,14 +719,21 @@
                 return;
             }
 
-            const now = new Date();
-            const timeStr = now.toTimeString().slice(0, 5);
-            const locStr = await getLocationString();
-
             const nama = document.getElementById(`${type}-nama`).value.trim();
             const shift = document.getElementById(`${type}-shift`).value;
             const keterangan = document.getElementById(`${type}-keterangan`).value.trim();
             const foto = photoBuffers[type] || '';
+
+            if (!foto) {
+                showModal('Foto Wajib Diambil', 'Silakan ambil foto selfie terlebih dahulu menggunakan kamera perangkat.', 'warning');
+                return;
+            }
+
+            setFormSubmitting(formEl, true, defaultBtnText, 'Mengirim data...');
+
+            const timeStr = now.toTimeString().slice(0, 5);
+            const locStr = await getLocationString();
+            const waktuTempat = `${todayStr} ${timeStr} WIB | ${locStr}`;
 
             let status = 'Pulang Tepat Waktu';
             if (type === 'masuk') {
@@ -644,7 +742,7 @@
                 status = isOnTime ? 'Hadir Tepat Waktu' : 'Terlambat';
             }
 
-            data.unshift({
+            const record = {
                 id: Date.now(),
                 date: todayStr,
                 posisi: 'Karyawan',
@@ -652,30 +750,67 @@
                 status: status,
                 nama: nama,
                 shift: shift,
-                waktuTempat: `${todayStr} ${timeStr} WIB | ${locStr}`,
+                waktuTempat: waktuTempat,
                 keterangan: keterangan,
                 foto: foto
+            };
+
+            // Kirim otomatis ke Google Apps Script Web App
+            const sent = await sendToAppsScript({
+                posisi: 'Karyawan',
+                status: status,
+                formStatus: formLabel,
+                nama: nama,
+                sift: shift,
+                waktuTempat: waktuTempat,
+                keterangan: keterangan,
+                fotoBase64: foto
             });
+
+            data.unshift(record);
             saveData(data);
 
             // Bersihkan form & preview foto otomatis
-            document.getElementById(`form-${type}`).reset();
-            photoBuffers[type] = '';
-            document.getElementById(`preview-${type}`).src = '';
-            document.getElementById(`preview-${type}`).classList.add('hidden');
-            document.getElementById(`placeholder-${type}`).classList.remove('hidden');
+            resetAttendanceForm(type);
+            setFormSubmitting(formEl, false, defaultBtnText, 'Mengirim data...');
 
-            showModal('Berhasil!', `${formLabel} berhasil dicatat dengan status: ${status}`, 'success');
+            const syncNote = sent
+                ? 'Tersinkronisasi otomatis ke sistem HRD.'
+                : 'Tersimpan di perangkat (sinkronisasi jaringan tertunda).';
+
+            showModal('Berhasil!', `${formLabel} berhasil dicatat dengan status: ${status}. ${syncNote}`, 'success');
             switchTab('tab-rekap');
         }
 
         // Submit Izin / Sakit
-        function submitIzin(event) {
+        async function submitIzin(event) {
             event.preventDefault();
+            const formEl = event.target;
+            const defaultBtnText = 'Kirim Izin / Sakit';
             const data = loadData();
-            const todayStr = new Date().toISOString().split('T')[0];
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().slice(0, 5);
+
             const nama = document.getElementById('izin-nama').value.trim();
             const keterangan = document.getElementById('izin-keterangan').value.trim();
+
+            setFormSubmitting(formEl, true, defaultBtnText, 'Mengirim data...');
+
+            const locStr = await getLocationString();
+            const waktuTempat = `${todayStr} ${timeStr} WIB | ${locStr}`;
+
+            // Kirim otomatis ke Google Apps Script Web App
+            const sent = await sendToAppsScript({
+                posisi: 'Karyawan',
+                status: 'Izin / Sakit',
+                formStatus: 'Izin/Sakit',
+                nama: nama,
+                sift: '-',
+                waktuTempat: waktuTempat,
+                keterangan: keterangan,
+                fotoBase64: ''
+            });
 
             data.unshift({
                 id: Date.now(),
@@ -685,14 +820,20 @@
                 status: 'Izin / Sakit',
                 nama: nama,
                 shift: '-',
-                waktuTempat: '-',
+                waktuTempat: waktuTempat,
                 keterangan: keterangan,
                 foto: ''
             });
             saveData(data);
 
-            document.getElementById('form-izin').reset();
-            showModal('Berhasil!', 'Pengajuan Izin / Sakit berhasil disimpan.', 'success');
+            resetIzinForm();
+            setFormSubmitting(formEl, false, defaultBtnText, 'Mengirim data...');
+
+            const syncNote = sent
+                ? 'Tersinkronisasi otomatis ke sistem HRD.'
+                : 'Tersimpan di perangkat (sinkronisasi jaringan tertunda).';
+
+            showModal('Berhasil!', `Pengajuan Izin / Sakit berhasil disimpan. ${syncNote}`, 'success');
             switchTab('tab-rekap');
         }
 
