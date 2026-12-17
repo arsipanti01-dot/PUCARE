@@ -1120,9 +1120,14 @@
             const c = size / 2;
             const s = size / 200;
 
-            // Background putih penuh dengan sudut membulat lembut
+            // Bersihkan canvas agar bagian luar lingkaran transparan
+            ctx.clearRect(0, 0, size, size);
+
+            // Background putih hanya di dalam lingkaran (tanpa kotak putih)
+            ctx.beginPath();
+            ctx.arc(c, c, 90 * s, 0, Math.PI * 2);
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, size, size);
+            ctx.fill();
 
             // Ring luar biru tua
             ctx.beginPath();
