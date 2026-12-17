@@ -758,10 +758,21 @@
                     resolve('Apotik Panti Utami');
                     return;
                 }
+                const onSuccess = pos => resolve(`Lat ${pos.coords.latitude.toFixed(4)}, Lng ${pos.coords.longitude.toFixed(4)}`);
+                const onFinalError = () => resolve('Apotik Panti Utami (GPS fallback)');
+
+                // Percobaan 1: cepat (bisa pakai cache lokasi 1 menit terakhir)
                 navigator.geolocation.getCurrentPosition(
-                    pos => resolve(`Lat ${pos.coords.latitude.toFixed(4)}, Lng ${pos.coords.longitude.toFixed(4)}`),
-                    () => resolve('Apotik Panti Utami (GPS fallback)'),
-                    { timeout: 4500 }
+                    onSuccess,
+                    () => {
+                        // Percobaan 2: coba ulang dengan akurasi tinggi & timeout lebih lama
+                        navigator.geolocation.getCurrentPosition(
+                            onSuccess,
+                            onFinalError,
+                            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                        );
+                    },
+                    { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
                 );
             });
         }
