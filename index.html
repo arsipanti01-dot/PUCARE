@@ -13,8 +13,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js untuk Grafik Lingkaran Persentase -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- SheetJS untuk baca file Excel (.xlsx / .xls / .csv) langsung -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
@@ -145,10 +143,10 @@
                     </div>
                 </div>
 
-                <!-- Menu 2: OBATKU (Aktif) -->
-                <div onclick="openView('view-obatku')" class="group cursor-pointer bg-white rounded-3xl p-5 sm:p-6 shadow-md hover:shadow-xl border border-sky-100 hover:border-sky-300 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
-                    <div class="absolute top-4 right-4 z-10 bg-sky-100 text-sky-700 text-[11px] font-bold px-2.5 py-1 rounded-full">
-                        AKTIF
+                <!-- Menu 2: OBATKU (Terkunci / Segera Hadir) -->
+                <div onclick="showModal('Info Pengembangan', 'Fitur Obatku sedang dalam tahap pengembangan dan belum dapat diakses saat ini.', 'info')" class="group cursor-pointer bg-white/90 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md border border-slate-200 hover:border-sky-200 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-4 right-4 z-10 bg-slate-200/90 text-slate-600 text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3 h-3"></i> Segera Hadir
                     </div>
                     <!-- Area Gambar Custom (SVG / Upload Opsional) -->
                     <div class="relative w-full h-40 sm:h-44 rounded-2xl bg-sky-50/70 flex items-center justify-center overflow-hidden mb-5 border border-sky-100">
@@ -187,9 +185,8 @@
                                 <i data-lucide="pill" class="w-4 h-4"></i>
                             </span>
                             2. OBATKU
-                            <i data-lucide="arrow-right" class="w-5 h-5 transform group-hover:translate-x-1 transition-transform"></i>
                         </h2>
-                        <p class="text-slate-500 text-sm mt-1">Kamus cepat info obat, zat aktif, lokasi rak, dan aturan pakai.</p>
+                        <p class="text-slate-500 text-sm mt-1">Manajemen stok, kasir obat, dan pencatatan inventaris apotik (Terkunci).</p>
                     </div>
                 </div>
             </div>
@@ -200,556 +197,341 @@
         </footer>
     </section>
 
-    <!-- ==================== 2. LOGIN ABSENSI (KARYAWAN) ==================== -->
-    <section id="view-login" class="hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-4">
-        <div class="bg-white rounded-3xl shadow-xl border border-emerald-100 max-w-md w-full p-6 sm:p-8 fade-in space-y-6">
-            <div class="flex items-center justify-between">
-                <button onclick="openView('view-portal')" class="p-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 transition-colors" title="Kembali ke Portal">
-                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
-                </button>
-                <span class="bg-emerald-100 text-emerald-700 text-[11px] font-bold px-3 py-1 rounded-full">ABSENSI KARYAWAN</span>
-            </div>
+    <!-- ==================== 2. HALAMAN LOGIN ABSENSI ==================== -->
+    <section id="view-login" class="hidden min-h-screen flex flex-col justify-center items-center bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-4">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-emerald-100 p-6 sm:p-8 fade-in">
+            <button onclick="openView('view-portal')" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-emerald-600 mb-6 transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Portal Utama
+            </button>
 
-            <div class="text-center space-y-2">
-                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-200 mx-auto">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 mb-3">
                     <i data-lucide="user-check" class="w-7 h-7"></i>
                 </div>
-                <h2 class="text-2xl font-extrabold text-slate-900">Masuk Absensi</h2>
-                <p class="text-xs sm:text-sm text-slate-500">Masukkan nama lengkap Anda untuk mencatat kehadiran hari ini.</p>
+                <h2 class="text-2xl font-bold text-slate-900">Login Absensi</h2>
+                <p class="text-sm text-slate-500 mt-1">Portal Kehadiran Karyawan Apotik Panti Utami</p>
             </div>
 
-            <div class="space-y-4">
+            <form onsubmit="event.preventDefault(); loginAsKaryawan();" class="space-y-4">
                 <div>
-                    <label for="login-nama" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap Karyawan</label>
-                    <input type="text" id="login-nama" placeholder="Contoh: Siti Aminah" onkeydown="if(event.key==='Enter') loginAsKaryawan()" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    <label for="login-nama" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <input type="text" id="login-nama" required placeholder="Isi nama Anda" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all">
                 </div>
-                <button onclick="loginAsKaryawan()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-200 transition-all flex items-center justify-center gap-2">
-                    <span>Masuk sebagai Karyawan</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold py-4 px-5 rounded-2xl shadow-lg shadow-emerald-200 transition-all flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                            <i data-lucide="badge-check" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="text-base font-bold">Masuk sebagai Karyawan</div>
+                            <div class="text-xs text-emerald-100 font-normal">Posisi otomatis: Karyawan</div>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
                 </button>
-            </div>
+            </form>
+            <p class="text-center text-xs text-slate-400 mt-5">Isi nama lengkap lalu klik tombol di atas untuk menuju Dashboard Rekap Harian.</p>
         </div>
     </section>
 
-    <!-- ==================== 3. DASHBOARD ABSENSI ==================== -->
-    <section id="view-dashboard" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-50 pb-20 md:pb-0">
-        <!-- Sidebar Desktop -->
-        <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 p-5 justify-between z-30">
-            <div class="space-y-6">
-                <div class="flex items-center gap-3 px-2">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+    <!-- ==================== 3. DASHBOARD UTAMA ABSENSI ==================== -->
+    <section id="view-dashboard" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-50">
+        <!-- Sidebar (Desktop) -->
+        <aside class="hidden md:flex md:flex-col md:w-64 bg-white border-r border-slate-200 min-h-screen sticky top-0 h-screen p-4 justify-between">
+            <div>
+                <div class="flex items-center gap-3 px-2 py-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow">
                         <i data-lucide="cross" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h2 class="font-extrabold text-slate-900 leading-tight">PU CARE</h2>
-                        <p id="sidebar-user-greeting" class="text-[11px] text-slate-500">Posisi: Karyawan</p>
+                        <h1 class="font-extrabold text-slate-900 leading-tight">PU CARE</h1>
+                        <p id="sidebar-user-greeting" class="text-[11px] font-medium text-emerald-600 truncate max-w-[140px]">Posisi: Karyawan</p>
                     </div>
                 </div>
 
                 <nav class="space-y-1.5">
-                    <button id="nav-d-rekap" onclick="switchTab('tab-rekap')" class="nav-btn-d w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold bg-emerald-50 text-emerald-700 transition-colors">
-                        <i data-lucide="pie-chart" class="w-4 h-4"></i> Rekap Harian
+                    <button onclick="switchTab('tab-rekap')" id="nav-d-rekap" class="nav-btn-d w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all bg-emerald-50 text-emerald-700">
+                        <i data-lucide="pie-chart" class="w-5 h-5"></i> Rekap Harian
                     </button>
-                    <button id="nav-d-masuk" onclick="switchTab('tab-masuk')" class="nav-btn-d w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-                        <i data-lucide="log-in" class="w-4 h-4"></i> Absen Masuk
+                    <button onclick="switchTab('tab-masuk')" id="nav-d-masuk" class="nav-btn-d w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="log-in" class="w-5 h-5"></i> Absen Masuk
                     </button>
-                    <button id="nav-d-pulang" onclick="switchTab('tab-pulang')" class="nav-btn-d w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-                        <i data-lucide="log-out" class="w-4 h-4"></i> Absen Pulang
+                    <button onclick="switchTab('tab-pulang')" id="nav-d-pulang" class="nav-btn-d w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="log-out" class="w-5 h-5"></i> Absen Pulang
                     </button>
-                    <button id="nav-d-izin" onclick="switchTab('tab-izin')" class="nav-btn-d w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-                        <i data-lucide="file-text" class="w-4 h-4"></i> Izin / Sakit
+                    <button onclick="switchTab('tab-izin')" id="nav-d-izin" class="nav-btn-d w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="file-heart" class="w-5 h-5"></i> Izin / Sakit
                     </button>
                 </nav>
             </div>
-
-            <div class="space-y-2 border-t border-slate-100 pt-4">
-                <button onclick="openView('view-portal')" class="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
-                    <i data-lucide="layout-grid" class="w-4 h-4"></i> Portal Utama
-                </button>
-                <button onclick="logoutKaryawan()" class="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors">
-                    <i data-lucide="power" class="w-4 h-4"></i> Ganti Nama / Keluar
-                </button>
-            </div>
+            <button onclick="logoutKaryawan()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors border border-slate-200">
+                <i data-lucide="log-out" class="w-4 h-4"></i> Ganti Akun / Keluar
+            </button>
         </aside>
 
-        <!-- Konten Utama Dashboard -->
-        <div class="flex-1 md:pl-64 flex flex-col min-h-screen">
-            <!-- Header Top -->
-            <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 sticky top-0 z-20">
-                <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <button onclick="openView('view-portal')" class="md:hidden p-2 rounded-xl bg-slate-100 text-slate-600" title="Portal Utama">
-                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                        </button>
-                        <div>
-                            <h1 id="page-title" class="text-base sm:text-lg font-extrabold text-slate-900">Rekap Harian</h1>
-                            <p id="welcome-greeting" class="text-xs text-emerald-600 font-semibold">Selamat datang</p>
-                        </div>
+        <!-- Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-8">
+            <!-- Topbar Mobile & Desktop -->
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 sticky top-0 z-20 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="md:hidden w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+                        <i data-lucide="cross" class="w-5 h-5"></i>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <div class="text-right">
-                            <p id="live-clock" class="text-[11px] sm:text-xs font-semibold text-slate-600"></p>
-                        </div>
-                        <button onclick="logoutKaryawan()" class="md:hidden p-2 rounded-xl bg-red-50 text-red-600" title="Ganti Nama">
-                            <i data-lucide="log-out" class="w-4 h-4"></i>
-                        </button>
+                    <div>
+                        <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900">Rekap Harian</h2>
+                        <p id="welcome-greeting" class="text-base sm:text-xl font-extrabold text-emerald-700 tracking-tight">Selamat datang</p>
+                        <p class="text-[11px] text-slate-500" id="live-clock">Memuat waktu...</p>
                     </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="logoutKaryawan()" title="Ganti Akun / Keluar" class="md:hidden p-2 text-slate-500 hover:text-red-600 rounded-xl bg-slate-100">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
                 </div>
             </header>
 
-            <main class="p-4 sm:p-6 max-w-5xl w-full mx-auto flex-1">
+            <main class="p-4 sm:p-6 max-w-5xl w-full mx-auto space-y-6">
+
                 <!-- TAB 1: REKAP HARIAN -->
-                <div id="tab-rekap" class="tab-content space-y-6 fade-in">
-                    <!-- Grafik & Kartu Statistik -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
-                            <h3 class="text-sm font-bold text-slate-800 mb-3">Persentase Kehadiran</h3>
-                            <div class="relative h-44 w-full flex items-center justify-center">
+                <div id="tab-rekap" class="tab-content fade-in space-y-6">
+                    <!-- Kartu Ringkasan & Grafik Lingkaran -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col items-center justify-center">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3 self-start flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i> Grafik Kehadiran (1 Bulan)
+                            </h3>
+                            <div class="w-48 h-48 sm:w-52 sm:h-52 relative">
                                 <canvas id="attendanceChart"></canvas>
                             </div>
-                            <div id="chart-legend" class="grid grid-cols-2 gap-2 mt-4 text-[11px] text-slate-600"></div>
+                            <div id="chart-legend" class="grid grid-cols-2 gap-2 w-full mt-4 text-xs">
+                                <!-- Diisi otomatis oleh JS -->
+                            </div>
                         </div>
 
-                        <div class="lg:col-span-2 grid grid-cols-2 gap-4">
-                            <div class="bg-white rounded-3xl p-5 shadow-sm border border-emerald-100 flex flex-col justify-between">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Hadir Tepat Waktu</span>
-                                    <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i>
+                        <div class="lg:col-span-7 grid grid-cols-2 gap-3 sm:gap-4">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center mb-3">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
                                 </div>
-                                <div class="mt-4">
-                                    <p id="stat-hadir-pct" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0%</p>
-                                    <p class="text-xs text-slate-500 mt-0.5"><span id="stat-hadir-cnt" class="font-bold text-slate-700">0</span> kali tercatat</p>
-                                </div>
-                            </div>
-
-                            <div class="bg-white rounded-3xl p-5 shadow-sm border border-amber-100 flex flex-col justify-between">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">Terlambat</span>
-                                    <i data-lucide="clock" class="w-5 h-5 text-amber-500"></i>
-                                </div>
-                                <div class="mt-4">
-                                    <p id="stat-telat-pct" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0%</p>
-                                    <p class="text-xs text-slate-500 mt-0.5"><span id="stat-telat-cnt" class="font-bold text-slate-700">0</span> kali tercatat</p>
+                                <div>
+                                    <p class="text-xs font-semibold text-emerald-700">Hadir Tepat Waktu</p>
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-emerald-900 mt-0.5"><span id="stat-hadir-pct">0%</span></p>
+                                    <p class="text-xs text-emerald-600 mt-1"><span id="stat-hadir-cnt">0</span> kali (Shift 1 ≤ 07:00 | Shift 2 ≤ 13:00)</p>
                                 </div>
                             </div>
 
-                            <div class="bg-white rounded-3xl p-5 shadow-sm border border-red-100 flex flex-col justify-between">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-full">Tanpa Keterangan</span>
-                                    <i data-lucide="x-circle" class="w-5 h-5 text-red-500"></i>
+                            <div class="bg-amber-50 border border-amber-200 rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-3">
+                                    <i data-lucide="clock" class="w-5 h-5"></i>
                                 </div>
-                                <div class="mt-4">
-                                    <p id="stat-alpha-pct" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0%</p>
-                                    <p class="text-xs text-slate-500 mt-0.5"><span id="stat-alpha-cnt" class="font-bold text-slate-700">0</span> kali tercatat</p>
+                                <div>
+                                    <p class="text-xs font-semibold text-amber-700">Terlambat</p>
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-amber-900 mt-0.5"><span id="stat-telat-pct">0%</span></p>
+                                    <p class="text-xs text-amber-600 mt-1"><span id="stat-telat-cnt">0</span> kali (Shift 1 > 07:00 | Shift 2 > 13:00)</p>
                                 </div>
                             </div>
 
-                            <div class="bg-white rounded-3xl p-5 shadow-sm border border-blue-100 flex flex-col justify-between">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">Izin / Sakit</span>
-                                    <i data-lucide="file-heart" class="w-5 h-5 text-blue-500"></i>
+                            <div class="bg-red-50 border border-red-200 rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                                <div class="w-9 h-9 rounded-xl bg-red-500 text-white flex items-center justify-center mb-3">
+                                    <i data-lucide="x-circle" class="w-5 h-5"></i>
                                 </div>
-                                <div class="mt-4">
-                                    <p id="stat-izin-pct" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0%</p>
-                                    <p class="text-xs text-slate-500 mt-0.5"><span id="stat-izin-cnt" class="font-bold text-slate-700">0</span> kali tercatat</p>
+                                <div>
+                                    <p class="text-xs font-semibold text-red-700">Tanpa Keterangan</p>
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-red-900 mt-0.5"><span id="stat-alpha-pct">0%</span></p>
+                                    <p class="text-xs text-red-600 mt-1"><span id="stat-alpha-cnt">0</span> kali</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-blue-50 border border-blue-200 rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                                <div class="w-9 h-9 rounded-xl bg-blue-500 text-white flex items-center justify-center mb-3">
+                                    <i data-lucide="file-heart" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-blue-700">Izin / Sakit</p>
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-blue-900 mt-0.5"><span id="stat-izin-pct">0%</span></p>
+                                    <p class="text-xs text-blue-600 mt-1"><span id="stat-izin-cnt">0</span> kali</p>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Tabel Riwayat Harian -->
+                    <!-- Tabel Rekap Harian -->
                     <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                            <h3 class="text-sm font-bold text-slate-800">Riwayat Absensi &amp; Izin</h3>
-                            <span class="text-[11px] text-slate-400">Sinkron otomatis ke HRD</span>
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900">Riwayat Rekap Absen Harian</h3>
+                                <p class="text-xs text-slate-500">Status otomatis terupdate saat Anda mengirim absen.</p>
+                            </div>
                         </div>
                         <div class="overflow-x-auto custom-scrollbar">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase border-b border-slate-200">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                                    <tr>
                                         <th class="py-3 px-4">Tanggal</th>
                                         <th class="py-3 px-4">Status</th>
-                                        <th class="py-3 px-4">Nama &amp; Shift</th>
-                                        <th class="py-3 px-4">Waktu &amp; Lokasi</th>
+                                        <th class="py-3 px-4">Nama / Shift</th>
+                                        <th class="py-3 px-4">Waktu & Lokasi</th>
                                         <th class="py-3 px-4">Keterangan</th>
                                         <th class="py-3 px-4 text-center">Dokumentasi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="rekap-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                                <tbody id="rekap-table-body" class="divide-y divide-slate-100">
+                                    <!-- Diisi oleh JS -->
+                                </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
 
                 <!-- TAB 2: ABSEN MASUK -->
-                <div id="tab-masuk" class="tab-content hidden max-w-xl mx-auto fade-in">
-                    <form id="form-masuk" onsubmit="submitAbsen(event, 'masuk')" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
-                        <div class="border-b border-slate-100 pb-3">
-                            <h2 class="text-lg font-extrabold text-slate-900">Form Absen Masuk</h2>
-                            <p class="text-xs text-slate-500">Shift 1 maks. 07:00 WIB &bull; Shift 2 maks. 13:00 WIB</p>
+                <div id="tab-masuk" class="tab-content hidden fade-in">
+                    <div class="max-w-lg mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="log-in" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Form Absen Masuk</h3>
+                                <p class="text-xs text-slate-500">Shift 1 ≤ 07:00 | Shift 2 ≤ 13:00 = Tepat Waktu</p>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
-                            <input type="text" id="masuk-nama" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Shift</label>
-                            <select id="masuk-shift" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-                                <option value="Shift 1 (Pagi)">Shift 1 (Pagi — 07:00 WIB)</option>
-                                <option value="Shift 2 (Siang)">Shift 2 (Siang — 13:00 WIB)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan (Opsional)</label>
-                            <input type="text" id="masuk-keterangan" placeholder="Contoh: Hadir bertugas" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Selfie Kehadiran (Wajib)</label>
-                            <label class="block cursor-pointer border-2 border-dashed border-emerald-200 hover:border-emerald-400 rounded-2xl p-4 text-center bg-emerald-50/40 transition-colors">
-                                <img id="preview-masuk" src="" alt="Preview Masuk" class="hidden max-h-56 mx-auto rounded-xl object-cover">
-                                <div id="placeholder-masuk" class="py-4 space-y-1.5">
-                                    <i data-lucide="camera" class="w-8 h-8 text-emerald-600 mx-auto"></i>
-                                    <p class="text-xs font-bold text-emerald-700">Ketuk untuk Buka Kamera Selfie</p>
-                                    <p class="text-[11px] text-slate-400">Hanya terkirim ke Google Drive HRD</p>
-                                </div>
-                                <input type="file" accept="image/*" capture="user" class="hidden" onchange="handleImagePreview(event, 'masuk')">
-                            </label>
-                        </div>
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
-                            <i data-lucide="send" class="w-4 h-4"></i> Kirim Absen Masuk
-                        </button>
-                    </form>
+
+                        <form id="form-masuk" onsubmit="submitAbsen(event, 'masuk')" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Karyawan</label>
+                                <input type="text" id="masuk-nama" required placeholder="Masukkan nama lengkap" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Shift</label>
+                                <select id="masuk-shift" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                                    <option value="Shift 1 (Pagi)">Shift 1 (Pagi)</option>
+                                    <option value="Shift 2 (Siang)">Shift 2 (Siang)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan</label>
+                                <textarea id="masuk-keterangan" rows="2" required placeholder="Contoh: Siap bertugas di apotik..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Selfie (Kamera Perangkat)</label>
+                                <label class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-emerald-300 rounded-2xl bg-emerald-50/50 hover:bg-emerald-50 cursor-pointer transition-colors relative overflow-hidden">
+                                    <img id="preview-masuk" src="" class="hidden w-full h-full object-cover">
+                                    <div id="placeholder-masuk" class="flex flex-col items-center text-emerald-700 p-4 text-center">
+                                        <i data-lucide="camera" class="w-8 h-8 mb-1.5"></i>
+                                        <span class="text-xs font-semibold">Ketuk untuk Buka Kamera Selfie</span>
+                                        <span class="text-[10px] text-emerald-600/80 mt-0.5">Otomatis menyimpan foto yang diambil</span>
+                                    </div>
+                                    <input type="file" id="masuk-foto" accept="image/*" capture="user" required class="hidden" onchange="handleImagePreview(event, 'masuk')">
+                                </label>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-200 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i> Kirim Absen Masuk
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
                 <!-- TAB 3: ABSEN PULANG -->
-                <div id="tab-pulang" class="tab-content hidden max-w-xl mx-auto fade-in">
-                    <form id="form-pulang" onsubmit="submitAbsen(event, 'pulang')" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
-                        <div class="border-b border-slate-100 pb-3">
-                            <h2 class="text-lg font-extrabold text-slate-900">Form Absen Pulang</h2>
-                            <p class="text-xs text-slate-500">Pastikan serah terima tugas shift telah selesai.</p>
+                <div id="tab-pulang" class="tab-content hidden fade-in">
+                    <div class="max-w-lg mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                            <div class="w-11 h-11 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center">
+                                <i data-lucide="log-out" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Form Absen Pulang</h3>
+                                <p class="text-xs text-slate-500">Catat waktu kepulangan beserta bukti selfie</p>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
-                            <input type="text" id="pulang-nama" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Shift</label>
-                            <select id="pulang-shift" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-                                <option value="Shift 1 (Pagi)">Shift 1 (Pagi)</option>
-                                <option value="Shift 2 (Siang)">Shift 2 (Siang)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan (Opsional)</label>
-                            <input type="text" id="pulang-keterangan" placeholder="Contoh: Selesai shift, stok aman" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Selfie Pulang (Wajib)</label>
-                            <label class="block cursor-pointer border-2 border-dashed border-emerald-200 hover:border-emerald-400 rounded-2xl p-4 text-center bg-emerald-50/40 transition-colors">
-                                <img id="preview-pulang" src="" alt="Preview Pulang" class="hidden max-h-56 mx-auto rounded-xl object-cover">
-                                <div id="placeholder-pulang" class="py-4 space-y-1.5">
-                                    <i data-lucide="camera" class="w-8 h-8 text-emerald-600 mx-auto"></i>
-                                    <p class="text-xs font-bold text-emerald-700">Ketuk untuk Buka Kamera Selfie</p>
-                                    <p class="text-[11px] text-slate-400">Hanya terkirim ke Google Drive HRD</p>
-                                </div>
-                                <input type="file" accept="image/*" capture="user" class="hidden" onchange="handleImagePreview(event, 'pulang')">
-                            </label>
-                        </div>
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
-                            <i data-lucide="send" class="w-4 h-4"></i> Kirim Absen Pulang
-                        </button>
-                    </form>
+
+                        <form id="form-pulang" onsubmit="submitAbsen(event, 'pulang')" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Karyawan</label>
+                                <input type="text" id="pulang-nama" required placeholder="Masukkan nama lengkap" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Shift</label>
+                                <select id="pulang-shift" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+                                    <option value="Shift 1 (Pagi)">Shift 1 (Pagi)</option>
+                                    <option value="Shift 2 (Siang)">Shift 2 (Siang)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan</label>
+                                <textarea id="pulang-keterangan" rows="2" required placeholder="Contoh: Tugas selesai, serah terima aman..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Selfie (Kamera Perangkat)</label>
+                                <label class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-teal-300 rounded-2xl bg-teal-50/50 hover:bg-teal-50 cursor-pointer transition-colors relative overflow-hidden">
+                                    <img id="preview-pulang" src="" class="hidden w-full h-full object-cover">
+                                    <div id="placeholder-pulang" class="flex flex-col items-center text-teal-700 p-4 text-center">
+                                        <i data-lucide="camera" class="w-8 h-8 mb-1.5"></i>
+                                        <span class="text-xs font-semibold">Ketuk untuk Buka Kamera Selfie</span>
+                                        <span class="text-[10px] text-teal-600/80 mt-0.5">Otomatis menyimpan foto yang diambil</span>
+                                    </div>
+                                    <input type="file" id="pulang-foto" accept="image/*" capture="user" required class="hidden" onchange="handleImagePreview(event, 'pulang')">
+                                </label>
+                            </div>
+                            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-teal-200 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i> Kirim Absen Pulang
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
                 <!-- TAB 4: IZIN / SAKIT -->
-                <div id="tab-izin" class="tab-content hidden max-w-xl mx-auto fade-in">
-                    <form id="form-izin" onsubmit="submitIzin(event)" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
-                        <div class="border-b border-slate-100 pb-3">
-                            <h2 class="text-lg font-extrabold text-slate-900">Form Pengajuan Izin / Sakit</h2>
-                            <p class="text-xs text-slate-500">Informasi akan langsung diteruskan ke catatan HRD.</p>
+                <div id="tab-izin" class="tab-content hidden fade-in">
+                    <div class="max-w-lg mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                            <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                                <i data-lucide="file-heart" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Form Izin / Sakit</h3>
+                                <p class="text-xs text-slate-500">Hanya mengisi Nama & Keterangan</p>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
-                            <input type="text" id="izin-nama" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Alasan Izin / Sakit (Wajib)</label>
-                            <textarea id="izin-keterangan" rows="4" required placeholder="Tuliskan alasan izin atau keterangan sakit..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
-                        </div>
-                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
-                            <i data-lucide="send" class="w-4 h-4"></i> Kirim Izin / Sakit
-                        </button>
-                    </form>
+
+                        <form id="form-izin" onsubmit="submitIzin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Karyawan</label>
+                                <input type="text" id="izin-nama" required placeholder="Masukkan nama lengkap" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan Izin / Sakit</label>
+                                <textarea id="izin-keterangan" rows="4" required placeholder="Tuliskan alasan izin atau sakit secara jelas..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i> Kirim Izin / Sakit
+                            </button>
+                        </form>
+                    </div>
                 </div>
+
             </main>
         </div>
 
-        <!-- Bottom Navigation Mobile -->
-        <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-4 py-2 px-1 z-30">
-            <button id="nav-m-rekap" onclick="switchTab('tab-rekap')" class="nav-btn-m flex flex-col items-center justify-center gap-1 py-1 text-emerald-600">
+        <!-- Bottom Navigation Bar (Khusus Mobile / Android) -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+            <button onclick="switchTab('tab-rekap')" id="nav-m-rekap" class="nav-btn-m flex flex-col items-center gap-0.5 text-emerald-600 px-3 py-1 rounded-xl">
                 <i data-lucide="pie-chart" class="w-5 h-5"></i>
                 <span class="text-[10px] font-bold">Rekap</span>
             </button>
-            <button id="nav-m-masuk" onclick="switchTab('tab-masuk')" class="nav-btn-m flex flex-col items-center justify-center gap-1 py-1 text-slate-400">
+            <button onclick="switchTab('tab-masuk')" id="nav-m-masuk" class="nav-btn-m flex flex-col items-center gap-0.5 text-slate-400 px-3 py-1 rounded-xl">
                 <i data-lucide="log-in" class="w-5 h-5"></i>
                 <span class="text-[10px] font-semibold">Masuk</span>
             </button>
-            <button id="nav-m-pulang" onclick="switchTab('tab-pulang')" class="nav-btn-m flex flex-col items-center justify-center gap-1 py-1 text-slate-400">
+            <button onclick="switchTab('tab-pulang')" id="nav-m-pulang" class="nav-btn-m flex flex-col items-center gap-0.5 text-slate-400 px-3 py-1 rounded-xl">
                 <i data-lucide="log-out" class="w-5 h-5"></i>
                 <span class="text-[10px] font-semibold">Pulang</span>
             </button>
-            <button id="nav-m-izin" onclick="switchTab('tab-izin')" class="nav-btn-m flex flex-col items-center justify-center gap-1 py-1 text-slate-400">
-                <i data-lucide="file-text" class="w-5 h-5"></i>
+            <button onclick="switchTab('tab-izin')" id="nav-m-izin" class="nav-btn-m flex flex-col items-center gap-0.5 text-slate-400 px-3 py-1 rounded-xl">
+                <i data-lucide="file-heart" class="w-5 h-5"></i>
                 <span class="text-[10px] font-semibold">Izin</span>
             </button>
         </nav>
     </section>
-
-    <!-- ==================== 4. MODUL OBATKU (KAMUS & PENCARIAN OBAT) ==================== -->
-    <section id="view-obatku" class="hidden min-h-screen flex flex-col bg-slate-50">
-        <!-- Header OBATKU -->
-        <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 sticky top-0 z-20">
-            <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <button onclick="openView('view-portal')" class="p-2 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-600 hover:text-sky-600 transition-colors" title="Kembali ke Portal Utama">
-                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
-                    </button>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-base sm:text-lg font-extrabold text-slate-900">OBATKU</h1>
-                        </div>
-                        <p class="text-[11px] text-slate-500">Kamus Cepat Nama Obat, Zat Aktif &amp; Aturan Pakai</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="openGeminiKeyModal()" class="inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl transition-colors" title="Pengaturan API Key Gemini">
-                        <i data-lucide="key-round" class="w-4 h-4"></i>
-                    </button>
-                    <button onclick="syncObatkuFromCloud(true)" class="inline-flex items-center gap-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl transition-all" title="Sinkronkan data obat dari database bersama">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Sinkron</span>
-                    </button>
-                    <button onclick="bulkAutoFillKnownObat()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl shadow-sm transition-all" title="Isi otomatis semua obat yang dikenali kamus">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Auto-Fill Massal</span>
-                    </button>
-                    <button onclick="toggleTambahObatModal(true)" class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition-all">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Import / Tambah</span>
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <main class="p-4 sm:p-6 max-w-5xl w-full mx-auto space-y-5 flex-1">
-            <!-- Kotak Pencarian & Filter Golongan -->
-            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3.5">
-                <div class="flex items-center gap-2">
-                    <div class="relative flex-1">
-                        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="obatku-search" oninput="renderObatkuList()" placeholder="Ketik nama obat, zat aktif, atau foto kemasan..." class="w-full pl-11 pr-10 py-3.5 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all">
-                        <button id="obatku-clear-btn" onclick="clearObatkuSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
-                            <i data-lucide="x" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                    <!-- Tombol Scan / Cari Obat Lewat Foto -->
-                    <label class="cursor-pointer shrink-0 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 active:scale-[0.98] text-white font-bold px-4 py-3.5 rounded-2xl shadow-sm transition-all text-xs sm:text-sm" title="Foto Kemasan / Strip Obat">
-                        <i data-lucide="camera" class="w-5 h-5"></i>
-                        <span class="hidden sm:inline">Scan Foto</span>
-                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleObatPhotoSearch(event)">
-                    </label>
-                </div>
-
-                <!-- Chip Filter Golongan -->
-                <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
-                    <button onclick="setObatkuFilter('Semua')" data-filter="Semua" class="obat-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white whitespace-nowrap transition-colors">Semua (<span id="count-obat-all">0</span>)</button>
-                    <button onclick="setObatkuFilter('Obat Bebas')" data-filter="Obat Bebas" class="obat-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 whitespace-nowrap transition-colors">Obat Bebas</button>
-                    <button onclick="setObatkuFilter('Bebas Terbatas')" data-filter="Bebas Terbatas" class="obat-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700 whitespace-nowrap transition-colors">Bebas Terbatas</button>
-                    <button onclick="setObatkuFilter('Obat Keras')" data-filter="Obat Keras" class="obat-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-red-50 hover:text-red-700 whitespace-nowrap transition-colors">Obat Keras (Resep)</button>
-                    <button onclick="setObatkuFilter('Belum Terisi')" data-filter="Belum Terisi" class="obat-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 whitespace-nowrap transition-colors">Perlu Auto-Fill AI</button>
-                    <button onclick="resetObatkuList()" class="ml-auto px-3 py-1.5 rounded-full text-[11px] font-semibold text-red-600 hover:bg-red-50 whitespace-nowrap transition-colors" title="Reset daftar obat">Reset Data</button>
-                </div>
-            </div>
-
-            <!-- Bar Progres Auto-Fill Massal (Muncul saat proses berjalan) -->
-            <div id="bulk-autofill-progress-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2 fade-in">
-                <div class="flex items-center justify-between text-xs font-bold text-emerald-900">
-                    <span id="bulk-autofill-status-text">Menjalankan Auto-Fill Massal...</span>
-                    <span id="bulk-autofill-pct-text">0%</span>
-                </div>
-                <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
-                    <div id="bulk-autofill-bar" class="h-full bg-emerald-600 transition-all duration-200" style="width: 0%"></div>
-                </div>
-            </div>
-
-            <!-- Daftar Kartu Obat -->
-            <div id="obatku-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Diisi otomatis oleh JS -->
-            </div>
-        </main>
-    </section>
-
-    <!-- ==================== MODAL DETAIL OBAT & AUTO-FILL AI ==================== -->
-    <div id="obat-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
-            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                <div>
-                    <span id="detail-obat-golongan" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 mb-1.5">Golongan</span>
-                    <h3 id="detail-obat-nama" class="text-lg font-extrabold text-slate-900 leading-snug">Nama Obat</h3>
-                </div>
-                <button onclick="closeObatDetailModal()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <!-- Konten Detail -->
-            <div id="detail-obat-body" class="space-y-3 text-sm">
-                <!-- Diisi dinamis -->
-            </div>
-
-            <!-- Form Edit Manual (Tersembunyi secara default) -->
-            <form id="detail-obat-edit-form" onsubmit="saveManualObatEdit(event)" class="hidden space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Nama Obat</label>
-                    <input type="text" id="edit-obat-nama" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">Golongan</label>
-                        <select id="edit-obat-golongan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                            <option value="Obat Bebas">Obat Bebas</option>
-                            <option value="Bebas Terbatas">Bebas Terbatas</option>
-                            <option value="Obat Keras">Obat Keras</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">Lokasi Rak</label>
-                        <input type="text" id="edit-obat-rak" placeholder="Misal: Rak A-1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                    </div>
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Zat Aktif / Kandungan</label>
-                    <input type="text" id="edit-obat-kandungan" placeholder="Misal: Paracetamol 500 mg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Indikasi / Kegunaan</label>
-                    <input type="text" id="edit-obat-kegunaan" placeholder="Misal: Meredakan demam & nyeri" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Aturan Pakai Umum</label>
-                    <input type="text" id="edit-obat-aturan" placeholder="Misal: 3x1 tablet sesudah makan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                </div>
-                <div class="flex gap-2 pt-1">
-                    <button type="button" onclick="toggleManualObatEdit(false)" class="flex-1 py-2 rounded-xl border border-slate-200 bg-white font-semibold text-slate-600">Batal</button>
-                    <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold">Simpan Manual</button>
-                </div>
-            </form>
-
-            <!-- Tombol Auto-Fill AI & Edit Manual -->
-            <div id="detail-obat-ai-box" class="space-y-2 pt-1">
-                <button id="btn-autofill-obat" onclick="autoFillObatWithAI()" class="w-full bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold py-3 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 text-xs sm:text-sm">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
-                    <span>Isi Otomatis Zat Aktif &amp; Aturan Pakai (AI)</span>
-                </button>
-                <button type="button" onclick="toggleManualObatEdit(true)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-2xl transition-colors flex items-center justify-center gap-1.5 text-xs">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                    <span>Edit / Isi Manual Keterangan &amp; Rak</span>
-                </button>
-                <p class="text-[10px] text-center text-slate-400">Referensi informasi farmasi — wajib disesuaikan dengan arahan Apoteker / Resep Dokter.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL HASIL SCAN FOTO OBAT ==================== -->
-    <div id="obat-photo-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
-                        <i data-lucide="scan-line" class="w-4 h-4"></i>
-                    </span>
-                    <h3 class="text-base font-extrabold text-slate-900">Hasil Scan Foto Obat</h3>
-                </div>
-                <button onclick="closeObatPhotoModal()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <!-- Preview Foto Kemasan -->
-            <div class="relative rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center max-h-48">
-                <img id="scan-obat-preview" src="" alt="Foto Kemasan Obat" class="max-h-48 w-auto object-contain">
-            </div>
-
-            <!-- Hasil Identifikasi -->
-            <div id="scan-obat-result-box" class="space-y-3 text-sm"></div>
-
-            <!-- Tombol Aksi -->
-            <div class="flex gap-2 pt-1">
-                <button type="button" onclick="closeObatPhotoModal()" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-50">Tutup</button>
-                <button id="btn-save-scanned-obat" type="button" onclick="saveScannedObatToList()" class="hidden flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm items-center justify-center gap-1.5">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Simpan ke Daftar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL PASTE / IMPORT EXCEL NAMA OBAT ==================== -->
-    <div id="obat-tambah-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-base font-extrabold text-slate-900">Import Excel / Tambah Obat</h3>
-                <button onclick="toggleTambahObatModal(false)" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <!-- Upload File Excel (.xlsx / .xls / .csv) -->
-            <label class="block cursor-pointer border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl p-4 text-center transition-all">
-                <div class="flex flex-col items-center gap-1.5">
-                    <span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-                    </span>
-                    <span class="text-xs sm:text-sm font-extrabold text-emerald-800">Pilih File Excel (.xlsx / .xls / .csv)</span>
-                    <span class="text-[11px] text-slate-500">Otomatis membaca kolom Nama Obat &amp; langsung mengisi info zat aktif yang dikenali</span>
-                </div>
-                <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportExcelObat(event)">
-            </label>
-
-            <div class="relative flex items-center justify-center">
-                <div class="border-t border-slate-200 w-full"></div>
-                <span class="bg-white px-3 text-[11px] font-semibold text-slate-400 uppercase">atau paste teks</span>
-                <div class="border-t border-slate-200 w-full"></div>
-            </div>
-
-            <textarea id="input-paste-obat" rows="4" placeholder="Contoh:&#10;CTM 4 mg Tablet&#10;Antasida Doen Tablet&#10;Cefadroxil 500 mg Kapsul" class="w-full rounded-2xl border border-slate-300 p-3.5 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"></textarea>
-            <div class="flex gap-2">
-                <button onclick="toggleTambahObatModal(false)" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Batal</button>
-                <button onclick="simpanPasteObat()" class="flex-1 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm">Simpan ke Daftar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL PENGATURAN API KEY GEMINI (OPSIONAL) ==================== -->
-    <div id="gemini-key-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-base font-extrabold text-slate-900">API Key Gemini (Opsional)</h3>
-                <button onclick="closeGeminiKeyModal()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <p class="text-xs text-slate-500 leading-relaxed">Agar AI dapat mengenali <strong>100% ribuan merek obat Indonesia</strong> (termasuk baca foto kemasan), dapatkan API Key gratis dari Google AI Studio lalu tempel di bawah ini:</p>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                <span>Ambil API Key Gratis di Google AI Studio</span>
-            </a>
-            <input type="password" id="input-gemini-key" placeholder="Tempel API Key di sini (AIzaSy...)" class="w-full rounded-2xl border border-slate-300 p-3.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none">
-            <div class="flex gap-2">
-                <button onclick="closeGeminiKeyModal()" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Tutup</button>
-                <button onclick="saveGeminiKey()" class="flex-1 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm">Simpan Key</button>
-            </div>
-        </div>
-    </div>
 
     <!-- ==================== MODAL NOTIFIKASI / PERINGATAN ==================== -->
     <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -837,15 +619,11 @@
 
         // Navigasi antar View Utama
         function openView(viewId) {
-            document.querySelectorAll('#view-portal, #view-login, #view-dashboard, #view-obatku').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('#view-portal, #view-login, #view-dashboard').forEach(el => el.classList.add('hidden'));
             document.getElementById(viewId).classList.remove('hidden');
             if (viewId === 'view-login') {
                 const loginInput = document.getElementById('login-nama');
                 if (loginInput) loginInput.value = currentEmployeeName || '';
-            }
-            if (viewId === 'view-obatku') {
-                renderObatkuList();
-                syncObatkuFromCloud(false);
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1195,6 +973,7 @@
             return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-700">${status}</span>`;
         }
 
+        // Render Statistik, Grafik, Tabel Rekap & Tabel HRD
         // Render Statistik, Grafik, dan Tabel Rekap
         function renderAll() {
             const data = loadData();
@@ -1335,11 +1114,9 @@
 
         // Jam Real-time di Header
         function updateClock() {
-            const clockEl = document.getElementById('live-clock');
-            if (!clockEl) return;
             const now = new Date();
             const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-            clockEl.textContent = now.toLocaleDateString('id-ID', opts) + ' WIB';
+            document.getElementById('live-clock').textContent = now.toLocaleDateString('id-ID', opts) + ' WIB';
         }
         // ==================== PWA ICON & MANIFEST GENERATOR ====================
         // Membuat ikon PNG 192x192 & 512x512 otomatis agar shortcut di HP/Desktop menampilkan logo PU CARE (bukan huruf 'P')
@@ -1453,949 +1230,6 @@
         updateGreetingUI();
         setInterval(updateClock, 1000);
         updateClock();
-
-        // ==================== MODUL 2: OBATKU (KAMUS & AUTO-FILL AI) ====================
-        const OBATKU_STORAGE_KEY = 'pu_care_obatku_v2_prefilled';
-        const GEMINI_KEY_STORAGE = 'pu_care_gemini_api_key';
-        let currentObatFilter = 'Semua';
-        let selectedObatId = null;
-        let isBulkAutoFilling = false;
-        let lastScannedObatData = null;
-
-        // Kamus bawaan farmasi & sediaan obat Indonesia untuk auto-fill cepat
-        const BUILTIN_PHARMA_KB = [
-            { keywords: ['paracetamol', 'acetaminophen', 'sanmol', 'pamol', 'tempra', 'panadol', 'fasidol', 'dolos', 'erkade', 'pondex'], kandungan: 'Paracetamol / Asam Mefenamat (Analgesik Antipiretik)', golongan: 'Obat Bebas', kegunaan: 'Meredakan demam serta nyeri ringan hingga sedang seperti sakit kepala, sakit gigi, nyeri otot, atau nyeri haid.', aturanPakai: 'Dewasa: 1 tablet/kaplet 3–4 kali sehari sesudah makan bila perlu sesuai aturan pakai sediaan.' },
-            { keywords: ['ibuprofen', 'proris', 'bufect', 'irgesik'], kandungan: 'Ibuprofen (AINS / Antiinflamasi Nonsteroid)', golongan: 'Obat Keras', kegunaan: 'Meredakan nyeri sedang, peradangan, bengkak, dan menurunkan demam.', aturanPakai: 'Dewasa: 200–400 mg tiap 4–6 jam sesudah makan (maks. 1.200 mg/hari).' },
-            { keywords: ['mefenamat', 'ponstan', 'mefinal', 'femisic'], kandungan: 'Asam Mefenamat', golongan: 'Obat Keras', kegunaan: 'Meredakan nyeri akut ringan hingga sedang termasuk nyeri haid dan nyeri pasca tindakan.', aturanPakai: 'Dewasa: dosis awal 500 mg, dilanjutkan 250 mg tiap 6 jam sesudah makan.' },
-            { keywords: ['ketorolac', 'toradol', 'remopain'], kandungan: 'Ketorolac Tromethamine (Analgesik AINS)', golongan: 'Obat Keras', kegunaan: 'Mengatasi nyeri akut sedang hingga berat jangka pendek (termasuk pasca operasi/tindakan medis).', aturanPakai: 'Gunakan sesuai dosis dan durasi terapi pada resep dokter/tenaga medis.' },
-            { keywords: ['antasida', 'promag', 'polysilane', 'mylanta', 'lambucid', 'sanmag'], kandungan: 'Aluminium Hidroksida & Magnesium Hidroksida', golongan: 'Bebas Terbatas', kegunaan: 'Meredakan gejala kelebihan asam lambung, gastritis, tukak lambung, dan nyeri ulu hati.', aturanPakai: 'Dewasa: 1–2 tablet/sendok takar, 3–4 kali sehari diminum 1 jam sebelum makan atau 2 jam sesudah makan.' },
-            { keywords: ['omeprazole', 'lansoprazole', 'laz', 'pantoprazole', 'esomeprazole', 'nexium'], kandungan: 'Penghambat Pompa Proton (PPI)', golongan: 'Obat Keras', kegunaan: 'Menghambat produksi asam lambung berlebih pada GERD, tukak lambung, dan gastritis.', aturanPakai: 'Dewasa: 1 kapsul/tablet sekali sehari, diminum 30–60 menit sebelum sarapan.' },
-            { keywords: ['ctm', 'chlorpheniramine', 'loratadine', 'cetirizine', 'dexclosan', 'incidal', 'ryvel'], kandungan: 'Antihistamin / Antialergi', golongan: 'Bebas Terbatas', kegunaan: 'Meredakan gejala alergi seperti bersin, pilek alergi, gatal-gatal, dan biduran (urtikaria).', aturanPakai: 'Dewasa: 1 kali sehari (atau sesuai kekuatan sediaan) sesudah makan.' },
-            { keywords: ['amoxicillin', 'cefadroxil', 'cefixime', 'azithromycin', 'ciprofloxacin', 'thiamphenicol', 'thyamex'], kandungan: 'Antibiotik Golongan Beta-Laktam / Makrolida / Kuinolon', golongan: 'Obat Keras', kegunaan: 'Mengatasi infeksi bakteri sesuai indikasi dan resep dokter.', aturanPakai: 'Gunakan sesuai aturan pakai pada resep dokter sampai habis meskipun gejala membaik.' },
-            { keywords: ['mupirocin', 'bactroban', 'pibaksin'], kandungan: 'Mupirocin (Antibiotik Topikal)', golongan: 'Obat Keras', kegunaan: 'Mengatasi infeksi kulit bakterial superfisial seperti impetigo atau infeksi sekunder luka kecil.', aturanPakai: 'Oleskan tipis pada area kulit yang terinfeksi 2–3 kali sehari selama 5–10 hari sesuai anjuran.' },
-            { keywords: ['clonaderm', 'betamethasone', 'hydrocortisone', 'desoximetasone', 'mometasone', 'fluticasone'], kandungan: 'Kortikosteroid Topikal', golongan: 'Obat Keras', kegunaan: 'Meredakan peradangan, kemerahan, dan gatal pada kelainan kulit responsif kortikosteroid.', aturanPakai: 'Oleskan tipis pada bagian kulit yang sakit 1–2 kali sehari sesuai anjuran dokter.' },
-            { keywords: ['amlodipine', 'captopril', 'valsartan', 'candEsartan', 'candesartan', 'bisoprolol', 'lisanopril', 'lisinopril', 'diaversa', 'sevos'], kandungan: 'Antihipertensi / Obat Kardiovaskular atau Metabolik', golongan: 'Obat Keras', kegunaan: 'Membantu mengontrol tekanan darah tinggi atau kondisi kardiovaskular/metabolik sesuai indikasi sediaan.', aturanPakai: 'Konsumsi rutin pada waktu yang sama setiap hari sesuai anjuran dokter.' },
-            { keywords: ['metformin', 'glimepiride', 'acarbose'], kandungan: 'Antidiabetes Oral (Pengontrol Gula Darah)', golongan: 'Obat Keras', kegunaan: 'Membantu mengontrol kadar gula darah pada pasien diabetes melitus tipe 2.', aturanPakai: 'Diminum bersama atau segera setelah makan sesuai dosis anjuran dokter.' },
-            { keywords: ['simvastatin', 'atorvastatin', 'rosuvastatin'], kandungan: 'Statin (Penurun Kolesterol Darah)', golongan: 'Obat Keras', kegunaan: 'Membantu menurunkan kadar kolesterol total dan LDL dalam darah.', aturanPakai: 'Dewasa: 1 kali sehari (umumnya malam hari) sesuai anjuran dokter.' },
-            { keywords: ['methycobal', 'mecobalamin', 'neurobion', 'vitamin b', 'b compleks', 'cerebrofort', 'biosanbe'], kandungan: 'Vitamin B Kompleks / Neurotropik & Suplemen Nutrisi', golongan: 'Obat Bebas', kegunaan: 'Membantu memelihara kesehatan saraf, metabolisme energi, nafsu makan, dan daya tahan tubuh.', aturanPakai: 'Dewasa/Anak sesuai petunjuk kemasan: 1–3 kali sehari sesudah atau bersama makanan.' },
-            { keywords: ['cavit d3', 'cholecalciferol', 'vitamin d', 'kalsium', 'calcium'], kandungan: 'Kalsium & Vitamin D3 (Cholecalciferol)', golongan: 'Obat Bebas', kegunaan: 'Membantu memenuhi kebutuhan kalsium dan vitamin D3 untuk menjaga kesehatan tulang dan gigi.', aturanPakai: '1 tablet kunyah atau sesuai petunjuk pada kemasan/anjuran dokter.' },
-            { keywords: ['lactulose', 'laxadine', 'bisacodyl', 'dulcolax'], kandungan: 'Laksatif / Pencahar (Lactulose / Stimulan Usus)', golongan: 'Bebas Terbatas', kegunaan: 'Membantu mengatasi konstipasi (sembelit) dan melunakkan feses.', aturanPakai: 'Minum sesuai takaran pada kemasan (umumnya malam hari atau pagi hari) disertai cukup air putih.' },
-            { keywords: ['tebokan', 'ginkgo', 'jamkorat', 'vitomata', 'herbal', 'ekstrak'], kandungan: 'Ekstrak Herbal Terstandar / Suplemen Kesehatan', golongan: 'Obat Bebas', kegunaan: 'Membantu memelihara sirkulasi darah, kesehatan mata, atau stamina tubuh sesuai komposisi herbal sediaan.', aturanPakai: 'Konsumsi 1–3 kali sehari sesudah makan sesuai aturan pakai pada label kemasan.' },
-            { keywords: ['cendo', 'tetes mata', 'insto', 'visine', 'rohto'], kandungan: 'Sediaan Tetes Mata / Irigasi Mata', golongan: 'Bebas Terbatas', kegunaan: 'Meredakan iritasi ringan, mata kering, rasa tidak nyaman, atau sesuai komposisi tetes mata.', aturanPakai: 'Teteskan 1–2 tetes pada mata yang sakit sesuai petunjuk kemasan atau resep.' },
-            { keywords: ['decadryl', 'expectoran', 'ekspektoran', 'obat batuk', 'dextromethorphan', 'guaifenesin', 'ambroxol', 'bromhexine', 'acetylcysteine', 'obh'], kandungan: 'Ekspektoran / Mukolitik / Antitusif Batuk', golongan: 'Bebas Terbatas', kegunaan: 'Membantu mengencerkan dahak atau meredakan batuk serta keluhan saluran napas atas sesuai komposisi sediaan.', aturanPakai: 'Minum sesuai takaran pada kemasan atau anjuran apoteker/dokter sesudah makan.' },
-            { keywords: ['selang ngt', 'spuit', 'syringe', 'kasa', 'masker', 'oxygen mask', 'plester', 'alkohol', 'alcohol', 'handscoon', 'sarung tangan', 'infusion set', 'infus', 'cotton ball', 'kapas'], kandungan: 'Alat Kesehatan / Bahan Medis Habis Pakai (BMHP)', golongan: 'Obat Bebas', kegunaan: 'Keperluan tindakan keperawatan, infus/cairan, perawatan luka, dukungan pernapasan, atau prosedur medis.', aturanPakai: 'Gunakan secara higienis/steril sesuai prosedur tenaga kesehatan.' }
-        ];
-
-        function inferByPharmaSuffix(rawName) {
-            const lower = String(rawName || '').toLowerCase();
-            if (/(mycin|cillin|cef|floxacin|amphenicol|metronidazole|doxycycline|tetracycline)\b/.test(lower)) {
-                return {
-                    kandungan: 'Antibiotik (Deteksi Pola Zat Aktif)',
-                    golongan: 'Obat Keras',
-                    kegunaan: 'Mengatasi infeksi bakteri tertentu sesuai diagnosis dan resep dokter.',
-                    aturanPakai: 'Konsumsi teratur sesuai resep dokter dan habiskan sesuai anjuran.'
-                };
-            }
-            if (/(sartan|pril|dipine|olol)\b/.test(lower)) {
-                return {
-                    kandungan: 'Obat Kardiovaskular / Antihipertensi',
-                    golongan: 'Obat Keras',
-                    kegunaan: 'Membantu mengendalikan tekanan darah atau kondisi kardiovaskular.',
-                    aturanPakai: 'Konsumsi rutin sesuai jadwal dan anjuran dokter.'
-                };
-            }
-            if (/(prazole|tidine)\b/.test(lower)) {
-                return {
-                    kandungan: 'Penekan Asam Lambung',
-                    golongan: 'Obat Keras',
-                    kegunaan: 'Membantu mengurangi produksi asam lambung berlebih.',
-                    aturanPakai: 'Minum sesuai petunjuk dokter atau etiket obat (umumnya sebelum makan).'
-                };
-            }
-            if (/(statin|fibrate)\b/.test(lower)) {
-                return {
-                    kandungan: 'Penurun Lipid / Kolesterol',
-                    golongan: 'Obat Keras',
-                    kegunaan: 'Membantu mengontrol kadar lemak/kolesterol darah.',
-                    aturanPakai: 'Minum 1 kali sehari sesuai petunjuk dokter.'
-                };
-            }
-            if (/(injeksi|inj\b|ampul|vial)\b/.test(lower)) {
-                return {
-                    kandungan: 'Sediaan Injeksi / Parenteral',
-                    golongan: 'Obat Keras',
-                    kegunaan: 'Pemberian obat secara injeksi/parenteral sesuai indikasi klinis dan resep dokter.',
-                    aturanPakai: 'Diberikan oleh tenaga kesehatan berkompeten sesuai dosis dan rute injeksi.'
-                };
-            }
-            if (/(salep|cream|krim|ointment|gel|topikal)\b/.test(lower)) {
-                return {
-                    kandungan: 'Sediaan Topikal Kulit (Salep / Krim / Gel)',
-                    golongan: 'Bebas Terbatas',
-                    kegunaan: 'Dioleskan pada kulit untuk membantu mengatasi keluhan dermatologis sesuai komposisi sediaan.',
-                    aturanPakai: 'Oleskan tipis dan merata pada area kulit yang bersih sesuai petunjuk pemakaian.'
-                };
-            }
-            if (/(sirup|syr|drop|suspensi)\b/.test(lower)) {
-                return {
-                    kandungan: 'Sediaan Cair / Sirup Obat',
-                    golongan: 'Bebas Terbatas',
-                    kegunaan: 'Membantu meredakan keluhan sesuai indikasi sediaan cair.',
-                    aturanPakai: 'Kocok dahulu sebelum digunakan; takar dengan sendok takar sesuai usia/aturan pakai.'
-                };
-            }
-            if (/(tab\b|tablet|kaplet|kapsul|caps)\b/.test(lower)) {
-                return {
-                    kandungan: 'Sediaan Oral Padat (Tablet / Kaplet / Kapsul)',
-                    golongan: 'Obat Bebas',
-                    kegunaan: 'Membantu mengatasi keluhan kesehatan oral sesuai zat aktif dan indikasi sediaan.',
-                    aturanPakai: 'Telan utuh dengan air putih sesuai aturan pakai pada label kemasan atau anjuran apoteker.'
-                };
-            }
-            return null;
-        }
-
-        function lookupBuiltinPharma(namaObat) {
-            const lower = String(namaObat || '').toLowerCase();
-            for (const entry of BUILTIN_PHARMA_KB) {
-                if (entry.keywords.some(kw => lower.includes(kw))) {
-                    return {
-                        kandungan: entry.kandungan,
-                        golongan: entry.golongan,
-                        kegunaan: entry.kegunaan,
-                        aturanPakai: entry.aturanPakai
-                    };
-                }
-            }
-            return inferByPharmaSuffix(namaObat);
-        }
-
-        function buildDefaultObatList() {
-            const seeds = [
-                'Paracetamol 500 mg Tablet',
-                'Antasida Doen Tablet',
-                'CTM 4 mg Tablet',
-                'Amoxicillin 500 mg Kaplet',
-                'Amlodipine 5 mg Tablet',
-                'Omeprazole 20 mg Kapsul',
-                'Methycobal 500 mg',
-                'Dolos 500 mg',
-                'Dexclosan Tab',
-                'Cendo Asthenof MD',
-                'Selang NGT',
-                'Kasa Steril'
-            ];
-            return seeds.map((nama, idx) => {
-                const matched = lookupBuiltinPharma(nama);
-                return {
-                    id: 'obt-seed-' + idx,
-                    nama: nama,
-                    kandungan: matched ? matched.kandungan : '',
-                    kegunaan: matched ? matched.kegunaan : '',
-                    golongan: matched ? matched.golongan : 'Obat Bebas',
-                    aturanPakai: matched ? matched.aturanPakai : '',
-                    rak: 'Rak Umum'
-                };
-            });
-        }
-
-        function loadObatkuData() {
-            const raw = localStorage.getItem(OBATKU_STORAGE_KEY);
-            if (!raw) {
-                const defaults = buildDefaultObatList();
-                localStorage.setItem(OBATKU_STORAGE_KEY, JSON.stringify(defaults));
-                return defaults;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-                const defaults = buildDefaultObatList();
-                localStorage.setItem(OBATKU_STORAGE_KEY, JSON.stringify(defaults));
-                return defaults;
-            } catch {
-                return buildDefaultObatList();
-            }
-        }
-
-        function getGolonganBadgeHtml(golongan) {
-            if (golongan === 'Obat Keras') {
-                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">&#9679; Obat Keras</span>`;
-            }
-            if (golongan === 'Bebas Terbatas') {
-                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">&#9679; Bebas Terbatas</span>`;
-            }
-            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">&#9679; Obat Bebas</span>`;
-        }
-
-        function setObatkuFilter(filterName) {
-            currentObatFilter = filterName;
-            document.querySelectorAll('.obat-filter-btn').forEach(btn => {
-                const isActive = btn.getAttribute('data-filter') === filterName;
-                btn.className = isActive
-                    ? 'obat-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white whitespace-nowrap transition-colors'
-                    : 'obat-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700 whitespace-nowrap transition-colors';
-            });
-            renderObatkuList();
-        }
-
-        function clearObatkuSearch() {
-            const input = document.getElementById('obatku-search');
-            const clearBtn = document.getElementById('obatku-clear-btn');
-            if (input) input.value = '';
-            if (clearBtn) clearBtn.classList.add('hidden');
-            renderObatkuList();
-        }
-
-        function renderObatkuList() {
-            const listEl = document.getElementById('obatku-list');
-            if (!listEl) return;
-
-            const allData = loadObatkuData();
-            const countEl = document.getElementById('count-obat-all');
-            if (countEl) countEl.textContent = allData.length;
-
-            const searchInput = document.getElementById('obatku-search');
-            const clearBtn = document.getElementById('obatku-clear-btn');
-            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-            if (clearBtn) {
-                clearBtn.classList.toggle('hidden', query.length === 0);
-            }
-
-            const filtered = allData.filter(item => {
-                const isFilled = Boolean(item.kandungan || item.aturanPakai);
-                if (currentObatFilter === 'Belum Terisi' && isFilled) return false;
-                if (
-                    currentObatFilter !== 'Semua' &&
-                    currentObatFilter !== 'Belum Terisi' &&
-                    item.golongan !== currentObatFilter
-                ) {
-                    return false;
-                }
-                if (!query) return true;
-                const hay = `${item.nama || ''} ${item.kandungan || ''} ${item.kegunaan || ''} ${item.rak || ''} ${item.golongan || ''}`.toLowerCase();
-                return hay.includes(query);
-            });
-
-            if (filtered.length === 0) {
-                listEl.innerHTML = `
-                    <div class="col-span-full bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-2">
-                        <p class="text-sm font-bold text-slate-700">Tidak ada obat yang cocok dengan filter/pencarian</p>
-                        <p class="text-xs text-slate-400">Coba kata kunci lain atau klik tombol Import / Tambah untuk memasukkan data obat.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = filtered.map(item => {
-                const isFilled = Boolean(item.kandungan || item.aturanPakai);
-                const badgeHtml = isFilled
-                    ? getGolonganBadgeHtml(item.golongan)
-                    : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">&#10024; Belum Terisi (Klik untuk AI)</span>`;
-
-                return `
-                    <div onclick="openObatDetailModal('${item.id}')" class="cursor-pointer bg-white hover:border-sky-300 border ${isFilled ? 'border-slate-200' : 'border-amber-200 bg-amber-50/20'} rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3">
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                ${badgeHtml}
-                                <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">${item.rak || 'Rak Umum'}</span>
-                            </div>
-                            <h3 class="text-base font-extrabold text-slate-900 leading-snug">${item.nama}</h3>
-                            ${isFilled
-                                ? `
-                                    <p class="text-xs font-bold text-sky-700">${item.kandungan || '-'}</p>
-                                    <p class="text-xs text-slate-600 line-clamp-2">${item.kegunaan || '-'}</p>
-                                `
-                                : `
-                                    <p class="text-xs text-amber-800">Keterangan zat aktif &amp; aturan pakai belum terisi. Ketuk untuk isi otomatis.</p>
-                                `
-                            }
-                        </div>
-                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                            <span class="text-slate-500 truncate pr-2">${isFilled ? `Aturan: ${item.aturanPakai || '-'}` : 'Siap diisi otomatis dengan AI'}</span>
-                            <span class="font-bold text-sky-600 shrink-0">Detail &gt;</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function openObatDetailModal(id) {
-            const list = loadObatkuData();
-            const item = list.find(o => o.id === id);
-            if (!item) return;
-            selectedObatId = id;
-
-            document.getElementById('detail-obat-nama').textContent = item.nama;
-            const golEl = document.getElementById('detail-obat-golongan');
-            golEl.textContent = item.golongan || 'Obat Bebas';
-
-            const bodyEl = document.getElementById('detail-obat-body');
-            const hasDetails = Boolean(item.kandungan || item.kegunaan || item.aturanPakai);
-            if (hasDetails) {
-                bodyEl.innerHTML = `
-                    <div class="bg-slate-50 rounded-2xl p-3.5 space-y-2.5 border border-slate-200">
-                        <div>
-                            <p class="text-[11px] font-bold text-slate-400 uppercase">Lokasi Rak</p>
-                            <p class="text-xs font-bold text-slate-800">${item.rak || 'Rak Umum'}</p>
-                        </div>
-                        <div>
-                            <p class="text-[11px] font-bold text-slate-400 uppercase">Zat Aktif / Kandungan</p>
-                            <p class="text-xs font-bold text-sky-800">${item.kandungan || '-'}</p>
-                        </div>
-                        <div>
-                            <p class="text-[11px] font-bold text-slate-400 uppercase">Indikasi / Kegunaan</p>
-                            <p class="text-xs text-slate-700 leading-relaxed">${item.kegunaan || '-'}</p>
-                        </div>
-                        <div>
-                            <p class="text-[11px] font-bold text-slate-400 uppercase">Aturan Pakai Umum</p>
-                            <p class="text-xs font-medium text-slate-800 leading-relaxed">${item.aturanPakai || '-'}</p>
-                        </div>
-                    </div>
-                `;
-            } else {
-                bodyEl.innerHTML = `
-                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900">
-                        Data zat aktif, indikasi, dan aturan pakai untuk <strong>${item.nama}</strong> belum terisi. Klik tombol Auto-Fill di bawah atau edit manual.
-                    </div>
-                `;
-            }
-
-            toggleManualObatEdit(false);
-            document.getElementById('obat-detail-modal').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function closeObatDetailModal() {
-            document.getElementById('obat-detail-modal').classList.add('hidden');
-            selectedObatId = null;
-        }
-
-        function toggleManualObatEdit(show) {
-            const form = document.getElementById('detail-obat-edit-form');
-            const aiBox = document.getElementById('detail-obat-ai-box');
-            const bodyEl = document.getElementById('detail-obat-body');
-            if (!form) return;
-
-            if (show) {
-                const list = loadObatkuData();
-                const item = list.find(o => o.id === selectedObatId);
-                if (item) {
-                    document.getElementById('edit-obat-nama').value = item.nama || '';
-                    document.getElementById('edit-obat-golongan').value = item.golongan || 'Obat Bebas';
-                    document.getElementById('edit-obat-rak').value = item.rak || 'Rak Umum';
-                    document.getElementById('edit-obat-kandungan').value = item.kandungan || '';
-                    document.getElementById('edit-obat-kegunaan').value = item.kegunaan || '';
-                    document.getElementById('edit-obat-aturan').value = item.aturanPakai || '';
-                }
-                form.classList.remove('hidden');
-                if (aiBox) aiBox.classList.add('hidden');
-                if (bodyEl) bodyEl.classList.add('hidden');
-            } else {
-                form.classList.add('hidden');
-                if (aiBox) aiBox.classList.remove('hidden');
-                if (bodyEl) bodyEl.classList.remove('hidden');
-            }
-        }
-
-        function saveManualObatEdit(event) {
-            event.preventDefault();
-            if (!selectedObatId) return;
-            const list = loadObatkuData();
-            const idx = list.findIndex(o => o.id === selectedObatId);
-            if (idx === -1) return;
-
-            list[idx] = {
-                ...list[idx],
-                nama: document.getElementById('edit-obat-nama').value.trim(),
-                golongan: document.getElementById('edit-obat-golongan').value,
-                rak: document.getElementById('edit-obat-rak').value.trim() || 'Rak Umum',
-                kandungan: document.getElementById('edit-obat-kandungan').value.trim(),
-                kegunaan: document.getElementById('edit-obat-kegunaan').value.trim(),
-                aturanPakai: document.getElementById('edit-obat-aturan').value.trim()
-            };
-            saveObatkuData(list);
-            renderObatkuList();
-            openObatDetailModal(selectedObatId);
-        }
-
-        async function fetchGeminiObatInfo(namaObat) {
-            const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-            if (!apiKey) return null;
-            try {
-                const prompt = `Berikan informasi singkat obat "${namaObat}" dalam format JSON valid saja (tanpa markdown) dengan keys: kandungan, golongan ("Obat Bebas" | "Bebas Terbatas" | "Obat Keras"), kegunaan, aturanPakai.`;
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }]
-                    })
-                });
-                if (!res.ok) return null;
-                const data = await res.json();
-                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                const cleanJson = text.replace(/```json|```/gi, '').trim();
-                const parsed = JSON.parse(cleanJson);
-                if (parsed && (parsed.kandungan || parsed.aturanPakai)) {
-                    return {
-                        kandungan: String(parsed.kandungan || 'Komposisi sesuai kemasan'),
-                        golongan: ['Obat Bebas', 'Bebas Terbatas', 'Obat Keras'].includes(parsed.golongan) ? parsed.golongan : 'Obat Bebas',
-                        kegunaan: String(parsed.kegunaan || 'Membantu mengatasi keluhan kesehatan sesuai indikasi sediaan.'),
-                        aturanPakai: String(parsed.aturanPakai || 'Gunakan sesuai petunjuk pada kemasan atau resep dokter.')
-                    };
-                }
-            } catch {
-                return null;
-            }
-            return null;
-        }
-
-        async function autoFillObatWithAI() {
-            if (!selectedObatId) return;
-            const list = loadObatkuData();
-            const idx = list.findIndex(o => o.id === selectedObatId);
-            if (idx === -1) return;
-
-            const btn = document.getElementById('btn-autofill-obat');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Memproses informasi...</span>`;
-                lucide.createIcons();
-            }
-
-            const item = list[idx];
-            let info = await fetchGeminiObatInfo(item.nama);
-            if (!info) {
-                info = lookupBuiltinPharma(item.nama);
-            }
-            if (!info) {
-                info = {
-                    kandungan: `Komposisi Terdaftar (${item.nama})`,
-                    golongan: item.golongan || 'Obat Bebas',
-                    kegunaan: 'Membantu mengatasi keluhan kesehatan sesuai indikasi sediaan.',
-                    aturanPakai: 'Gunakan sesuai aturan pakai pada label kemasan atau arahan apoteker.'
-                };
-            }
-
-            list[idx] = {
-                ...item,
-                kandungan: info.kandungan,
-                golongan: info.golongan,
-                kegunaan: info.kegunaan,
-                aturanPakai: info.aturanPakai
-            };
-            saveObatkuData(list);
-            renderObatkuList();
-            openObatDetailModal(selectedObatId);
-
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i> <span>Isi Otomatis Zat Aktif &amp; Aturan Pakai (AI)</span>`;
-                lucide.createIcons();
-            }
-        }
-
-        async function bulkAutoFillKnownObat() {
-            if (isBulkAutoFilling) return;
-            isBulkAutoFilling = true;
-
-            const box = document.getElementById('bulk-autofill-progress-box');
-            const statusEl = document.getElementById('bulk-autofill-status-text');
-            const pctEl = document.getElementById('bulk-autofill-pct-text');
-            const barEl = document.getElementById('bulk-autofill-bar');
-            if (box) box.classList.remove('hidden');
-
-            const list = loadObatkuData();
-            let updatedCount = 0;
-            const pendingIndices = [];
-
-            for (let i = 0; i < list.length; i++) {
-                const item = list[i];
-                const isAlreadyFilled = Boolean(item.kandungan || item.aturanPakai);
-                if (!isAlreadyFilled) {
-                    const builtinInfo = lookupBuiltinPharma(item.nama);
-                    if (builtinInfo) {
-                        list[i] = {
-                            ...item,
-                            kandungan: builtinInfo.kandungan,
-                            golongan: builtinInfo.golongan,
-                            kegunaan: builtinInfo.kegunaan,
-                            aturanPakai: builtinInfo.aturanPakai
-                        };
-                        updatedCount++;
-                    } else {
-                        pendingIndices.push(i);
-                    }
-                }
-            }
-
-            const hasApiKey = Boolean((localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim());
-            const batchSize = hasApiKey ? 8 : 100;
-
-            for (let start = 0; start < pendingIndices.length; start += batchSize) {
-                const chunk = pendingIndices.slice(start, start + batchSize);
-                await Promise.all(chunk.map(async idx => {
-                    const item = list[idx];
-                    let info = hasApiKey ? await fetchGeminiObatInfo(item.nama) : null;
-                    if (!info) {
-                        info = {
-                            kandungan: `Komposisi Terdaftar (${item.nama})`,
-                            golongan: item.golongan || 'Obat Bebas',
-                            kegunaan: 'Membantu mengatasi keluhan kesehatan sesuai indikasi sediaan.',
-                            aturanPakai: 'Gunakan sesuai aturan pakai pada label kemasan atau arahan apoteker.'
-                        };
-                    }
-                    list[idx] = {
-                        ...item,
-                        kandungan: info.kandungan,
-                        golongan: info.golongan,
-                        kegunaan: info.kegunaan,
-                        aturanPakai: info.aturanPakai
-                    };
-                    updatedCount++;
-                }));
-
-                const processed = Math.min(start + chunk.length, pendingIndices.length);
-                const pct = Math.round((processed / Math.max(pendingIndices.length, 1)) * 100);
-                if (statusEl) statusEl.textContent = `Memproses Auto-Fill Massal (${processed}/${pendingIndices.length} sisa item)...`;
-                if (pctEl) pctEl.textContent = `${pct}%`;
-                if (barEl) barEl.style.width = `${pct}%`;
-                await new Promise(r => setTimeout(r, 0));
-            }
-
-            if (pendingIndices.length === 0) {
-                if (statusEl) statusEl.textContent = 'Menyelesaikan Auto-Fill Massal...';
-                if (pctEl) pctEl.textContent = '100%';
-                if (barEl) barEl.style.width = '100%';
-            }
-
-            saveObatkuData(list);
-            renderObatkuList();
-            isBulkAutoFilling = false;
-
-            setTimeout(() => {
-                if (box) box.classList.add('hidden');
-            }, 1200);
-
-            showModal('Auto-Fill Massal Selesai', `${updatedCount} item obat berhasil dilengkapi secara otomatis.`, 'success');
-        }
-
-        function resetObatkuList() {
-            const defaults = buildDefaultObatList();
-            saveObatkuData(defaults);
-            setObatkuFilter('Semua');
-            clearObatkuSearch();
-            showModal('Data Direset', 'Daftar obat dikembalikan ke data awal.', 'info');
-        }
-
-        function toggleTambahObatModal(show) {
-            const modal = document.getElementById('obat-tambah-modal');
-            if (!modal) return;
-            modal.classList.toggle('hidden', !show);
-            if (show) {
-                const ta = document.getElementById('input-paste-obat');
-                if (ta) ta.value = '';
-                lucide.createIcons();
-            }
-        }
-
-        function addObatNamesToList(names) {
-            const cleanNames = names
-                .map(n => String(n || '').trim())
-                .filter(n => n.length > 0);
-            if (cleanNames.length === 0) return 0;
-
-            const list = loadObatkuData();
-            const existingSet = new Set(list.map(o => o.nama.toLowerCase()));
-            let added = 0;
-
-            cleanNames.forEach((nama, idx) => {
-                if (existingSet.has(nama.toLowerCase())) return;
-                const matched = lookupBuiltinPharma(nama);
-                list.unshift({
-                    id: 'obt-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6),
-                    nama: nama,
-                    kandungan: matched ? matched.kandungan : '',
-                    kegunaan: matched ? matched.kegunaan : '',
-                    golongan: matched ? matched.golongan : 'Obat Bebas',
-                    aturanPakai: matched ? matched.aturanPakai : '',
-                    rak: 'Rak Umum'
-                });
-                existingSet.add(nama.toLowerCase());
-                added++;
-            });
-
-            if (added > 0) {
-                saveObatkuData(list);
-                renderObatkuList();
-            }
-            return added;
-        }
-
-        function simpanPasteObat() {
-            const ta = document.getElementById('input-paste-obat');
-            const raw = ta ? ta.value : '';
-            const lines = raw.split(/\r?\n/);
-            const added = addObatNamesToList(lines);
-            toggleTambahObatModal(false);
-            if (added > 0) {
-                showModal('Berhasil Ditambahkan', `${added} nama obat baru berhasil ditambahkan ke daftar.`, 'success');
-            } else {
-                showModal('Tidak Ada Obat Baru', 'Pastikan nama obat diisi atau belum ada di daftar.', 'warning');
-            }
-        }
-
-        function handleImportExcelObat(event) {
-            const file = event.target.files[0];
-            if (!file || typeof XLSX === 'undefined') return;
-            const reader = new FileReader();
-            reader.onload = e => {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const wb = XLSX.read(data, { type: 'array' });
-                    const firstSheet = wb.Sheets[wb.SheetNames[0]];
-                    const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
-
-                    const isJunkOrNonDrugRow = (text) => {
-                        const t = String(text || '').trim();
-                        if (t.length < 2) return true;
-                        // Angka / kode angka murni seperti "000" atau "123"
-                        if (/^[\d\s.,/-]+$/.test(t)) return true;
-                        // Judul laporan, rekap, periode, tanggal, grand total, header tabel
-                        if (/^(no\.?|kode|nama obat|nama barang|nama item|obat|barang|item|satuan|stok|harga|rak|keterangan|grand total|total|subtotal|jumlah|laporan|rekap|data stok|stok opname|periode|tanggal|tgl|s\/d)\b/i.test(t)) return true;
-                        if (/(grand total|total akhir|stok opname|periode tanggal|laporan rekap)/i.test(t)) return true;
-                        // Format tanggal seperti "29 Nov 2026" atau "30/11/2026"
-                        if (/^\d{1,2}\s+(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)[a-z]*\s+\d{2,4}$/i.test(t)) return true;
-                        if (/^\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}$/.test(t)) return true;
-                        return false;
-                    };
-
-                    // Cari baris header untuk menentukan indeks kolom Nama Obat
-                    let nameColIndex = -1;
-                    let headerRowIndex = -1;
-                    for (let r = 0; r < Math.min(rows.length, 25); r++) {
-                        const row = rows[r];
-                        if (!Array.isArray(row)) continue;
-                        const foundIdx = row.findIndex(c => {
-                            if (typeof c !== 'string') return false;
-                            const clean = c.trim().toLowerCase();
-                            return /^(nama\s*(obat|barang|item|produk)|obat|barang|item|produk)$/i.test(clean);
-                        });
-                        if (foundIdx !== -1) {
-                            nameColIndex = foundIdx;
-                            headerRowIndex = r;
-                            break;
-                        }
-                    }
-
-                    const names = [];
-                    for (let r = 0; r < rows.length; r++) {
-                        if (r === headerRowIndex) continue;
-                        const row = rows[r];
-                        if (!Array.isArray(row)) continue;
-
-                        if (nameColIndex !== -1) {
-                            const val = row[nameColIndex];
-                            if (typeof val === 'string' && !isJunkOrNonDrugRow(val)) {
-                                names.push(val.trim());
-                            }
-                        } else {
-                            // Jika tidak ada header eksplisit, ambil teks obat pertama yang bukan judul/angka/tanggal/total
-                            const candidate = row.find(c => typeof c === 'string' && !isJunkOrNonDrugRow(c));
-                            if (candidate) names.push(candidate.trim());
-                        }
-                    }
-
-                    const added = addObatNamesToList(names);
-                    toggleTambahObatModal(false);
-                    if (added > 0) {
-                        showModal('Import Selesai', `${added} nama obat berhasil diimpor dari file "${file.name}".`, 'success');
-                    } else {
-                        showModal('Tidak Ada Nama Obat Terdeteksi', 'Tidak ditemukan baris nama obat yang valid pada file tersebut. Pastikan kolom nama obat berisi teks nama obat.', 'warning');
-                    }
-                } catch {
-                    showModal('Gagal Import File', 'Pastikan format file Excel/CSV valid.', 'warning');
-                }
-            };
-            reader.readAsArrayBuffer(file);
-            event.target.value = '';
-        }
-
-        function closeObatPhotoModal() {
-            document.getElementById('obat-photo-modal').classList.add('hidden');
-            lastScannedObatData = null;
-        }
-
-        async function handleObatPhotoSearch(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const modal = document.getElementById('obat-photo-modal');
-            const preview = document.getElementById('scan-obat-preview');
-            const resultBox = document.getElementById('scan-obat-result-box');
-            const saveBtn = document.getElementById('btn-save-scanned-obat');
-            if (saveBtn) {
-                saveBtn.classList.add('hidden');
-                saveBtn.classList.remove('flex');
-            }
-            if (resultBox) {
-                resultBox.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Membaca foto kemasan obat...</p>`;
-            }
-            if (modal) modal.classList.remove('hidden');
-
-            const reader = new FileReader();
-            reader.onload = async e => {
-                const compressed = await compressImageDataUrl(e.target.result, 900, 0.78);
-                if (preview) preview.src = compressed;
-
-                const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-                let geminiErrorNote = '';
-
-                if (apiKey) {
-                    try {
-                        const base64Data = compressed.split(',')[1] || '';
-                        const mimeType = (compressed.match(/data:(.*?);base64/) || [])[1] || 'image/jpeg';
-                        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                contents: [{
-                                    parts: [
-                                        { text: 'Identifikasi nama obat, kandungan/zat aktif, golongan ("Obat Bebas" | "Bebas Terbatas" | "Obat Keras"), kegunaan, dan aturanPakai dari foto kemasan obat ini. Jawab dalam JSON valid saja tanpa markdown.' },
-                                        { inlineData: { mimeType, data: base64Data } }
-                                    ]
-                                }]
-                            })
-                        });
-                        if (res.ok) {
-                            const data = await res.json();
-                            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                            const cleanJson = rawText.replace(/```json|```/gi, '').trim();
-                            const jsonMatch = cleanJson.match(/\{[\s\S]*\}/);
-                            const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleanJson);
-                            if (parsed && parsed.nama) {
-                                displayScannedObatResult({
-                                    nama: String(parsed.nama).trim(),
-                                    kandungan: String(parsed.kandungan || 'Sesuai label kemasan'),
-                                    golongan: ['Obat Bebas', 'Bebas Terbatas', 'Obat Keras'].includes(parsed.golongan) ? parsed.golongan : 'Obat Bebas',
-                                    kegunaan: String(parsed.kegunaan || 'Sesuai indikasi pada kemasan.'),
-                                    aturanPakai: String(parsed.aturanPakai || 'Gunakan sesuai petunjuk kemasan atau resep dokter.')
-                                });
-                                return;
-                            }
-                            geminiErrorNote = 'AI belum dapat membaca teks label secara jelas dari foto ini.';
-                        } else {
-                            geminiErrorNote = `Layanan AI mengembalikan status ${res.status}. Periksa kuota atau API Key Gemini.`;
-                        }
-                    } catch {
-                        geminiErrorNote = 'Gagal terhubung ke layanan AI saat membaca foto.';
-                    }
-                } else {
-                    geminiErrorNote = 'API Key Gemini belum diisi untuk membaca teks langsung dari foto kemasan.';
-                }
-
-                const rawBaseName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-                const isUuidOrHash = /^[0-9a-f]{6,}(\s+[0-9a-f]{2,4}){2,}$/i.test(rawBaseName) || /^[0-9a-f-]{20,}$/i.test(rawBaseName);
-                const cleanDetectedName = (!isUuidOrHash && rawBaseName.length >= 3) ? rawBaseName : 'Belum Terbaca Otomatis (Isi Nama Obat)';
-                const matched = !isUuidOrHash ? lookupBuiltinPharma(cleanDetectedName) : null;
-
-                displayScannedObatResult({
-                    nama: cleanDetectedName,
-                    kandungan: matched ? matched.kandungan : (geminiErrorNote || 'Silakan lengkapi zat aktif sesuai kemasan'),
-                    golongan: matched ? matched.golongan : 'Obat Bebas',
-                    kegunaan: matched ? matched.kegunaan : 'Sesuai indikasi pada kemasan obat.',
-                    aturanPakai: matched ? matched.aturanPakai : 'Gunakan sesuai petunjuk kemasan atau arahan apoteker.'
-                });
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
-        }
-
-        function displayScannedObatResult(obatObj) {
-            lastScannedObatData = obatObj;
-            const resultBox = document.getElementById('scan-obat-result-box');
-            const saveBtn = document.getElementById('btn-save-scanned-obat');
-
-            // Otomatis filter daftar utama sesuai nama obat yang terbaca
-            const searchEl = document.getElementById('obatku-search');
-            if (searchEl && obatObj.nama) {
-                searchEl.value = obatObj.nama;
-                renderObatkuList();
-            }
-
-            resultBox.innerHTML = `
-                <div class="bg-slate-50 rounded-2xl p-4 space-y-2.5 border border-slate-200">
-                    <div class="flex items-center justify-between gap-2">
-                        ${getGolonganBadgeHtml(obatObj.golongan)}
-                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Terdeteksi dari Foto</span>
-                    </div>
-                    <div>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase">Nama Obat</p>
-                        <p class="text-sm font-extrabold text-slate-900">${obatObj.nama}</p>
-                    </div>
-                    <div>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase">Zat Aktif / Kandungan</p>
-                        <p class="text-xs font-bold text-sky-800">${obatObj.kandungan}</p>
-                    </div>
-                    <div>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase">Indikasi / Kegunaan</p>
-                        <p class="text-xs text-slate-700 leading-relaxed">${obatObj.kegunaan}</p>
-                    </div>
-                    <div>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase">Aturan Pakai Umum</p>
-                        <p class="text-xs font-medium text-slate-800 leading-relaxed">${obatObj.aturanPakai}</p>
-                    </div>
-                    <div>
-                        <label for="scan-obat-rak" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Lokasi Rak Penyimpanan</label>
-                        <input type="text" id="scan-obat-rak" value="Rak Umum" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
-                    </div>
-                </div>
-            `;
-
-            if (saveBtn) {
-                saveBtn.classList.remove('hidden');
-                saveBtn.classList.add('flex');
-                lucide.createIcons();
-            }
-        }
-
-        function openGeminiKeyModal() {
-            const modal = document.getElementById('gemini-key-modal');
-            const input = document.getElementById('input-gemini-key');
-            if (input) input.value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-            if (modal) {
-                modal.classList.remove('hidden');
-                lucide.createIcons();
-            }
-        }
-
-        function closeGeminiKeyModal() {
-            const modal = document.getElementById('gemini-key-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function saveGeminiKey() {
-            const input = document.getElementById('input-gemini-key');
-            const keyVal = input ? input.value.trim() : '';
-            if (keyVal) {
-                localStorage.setItem(GEMINI_KEY_STORAGE, keyVal);
-            } else {
-                localStorage.removeItem(GEMINI_KEY_STORAGE);
-            }
-            closeGeminiKeyModal();
-            showModal('API Key Disimpan', keyVal ? 'API Key Gemini berhasil disimpan di perangkat ini.' : 'API Key Gemini dihapus.', 'success');
-        }
-
-        function saveObatkuData(list) {
-            localStorage.setItem(OBATKU_STORAGE_KEY, JSON.stringify(list));
-            pushObatkuToCloud(list);
-        }
-
-        async function pushObatkuToCloud(list) {
-            try {
-                if (!APPS_SCRIPT_URL || !Array.isArray(list)) return false;
-                await fetch(APPS_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'sync_obatku',
-                        items: list,
-                        updatedAt: new Date().toISOString()
-                    })
-                });
-                return true;
-            } catch (err) {
-                console.warn('Gagal mengirim sinkronisasi OBATKU ke cloud:', err);
-                return false;
-            }
-        }
-
-        async function syncObatkuFromCloud(showFeedback = false) {
-            try {
-                if (!APPS_SCRIPT_URL) return false;
-                const endpoint = `${APPS_SCRIPT_URL}${APPS_SCRIPT_URL.includes('?') ? '&' : '?'}action=get_obatku&_t=${Date.now()}`;
-                const res = await fetch(endpoint, { method: 'GET' });
-                if (!res.ok) {
-                    if (showFeedback) {
-                        showModal('Sinkronisasi Lokal', 'Data lokal tetap aktif. Pastikan Google Apps Script mendukung aksi get_obatku.', 'info');
-                    }
-                    return false;
-                }
-                const payload = await res.json();
-                const cloudItems = Array.isArray(payload)
-                    ? payload
-                    : (Array.isArray(payload?.items) ? payload.items : (Array.isArray(payload?.data) ? payload.data : null));
-
-                if (cloudItems && cloudItems.length > 0) {
-                    const normalized = cloudItems
-                        .map((item, idx) => ({
-                            id: String(item.id || ('obt-cloud-' + idx)),
-                            nama: String(item.nama || item.Nama_Obat || '').trim(),
-                            kandungan: String(item.kandungan || item.Kandungan || '').trim(),
-                            kegunaan: String(item.kegunaan || item.Kegunaan || item.Catatan || '').trim(),
-                            golongan: String(item.golongan || item.Golongan || item.Kategori || 'Obat Bebas').trim(),
-                            aturanPakai: String(item.aturanPakai || item.aturan_pakai || item.Aturan_Pakai || '').trim(),
-                            rak: String(item.rak || item.Lokasi_Rak || 'Rak Umum').trim()
-                        }))
-                        .filter(item => item.nama.length > 0);
-
-                    if (normalized.length > 0) {
-                        localStorage.setItem(OBATKU_STORAGE_KEY, JSON.stringify(normalized));
-                        renderObatkuList();
-                        if (showFeedback) {
-                            showModal('Sinkronisasi Berhasil', `${normalized.length} data obat berhasil dimuat dari database bersama.`, 'success');
-                        }
-                        return true;
-                    }
-                }
-
-                if (showFeedback) {
-                    showModal('Data Tersedia', 'Daftar obat lokal sudah aktif dan siap digunakan.', 'info');
-                }
-                return false;
-            } catch (err) {
-                console.warn('Gagal mengambil data OBATKU dari cloud:', err);
-                if (showFeedback) {
-                    showModal('Mode Offline / Lokal', 'Tidak dapat terhubung ke endpoint cloud saat ini; data obat di perangkat tetap aman.', 'info');
-                }
-                return false;
-            }
-        }
-
-        function saveScannedObatToList() {
-            if (!lastScannedObatData) return;
-            const rakInput = document.getElementById('scan-obat-rak');
-            const rakVal = rakInput && rakInput.value.trim() ? rakInput.value.trim() : 'Rak Umum';
-
-            const list = loadObatkuData();
-            const existingIdx = list.findIndex(o => o.nama.toLowerCase() === lastScannedObatData.nama.toLowerCase());
-
-            if (existingIdx !== -1) {
-                list[existingIdx] = {
-                    ...list[existingIdx],
-                    kandungan: lastScannedObatData.kandungan,
-                    kegunaan: lastScannedObatData.kegunaan,
-                    golongan: lastScannedObatData.golongan,
-                    aturanPakai: lastScannedObatData.aturanPakai,
-                    rak: rakVal !== 'Rak Umum' ? rakVal : list[existingIdx].rak
-                };
-            } else {
-                list.unshift({
-                    id: 'obt-' + Date.now(),
-                    nama: lastScannedObatData.nama,
-                    kandungan: lastScannedObatData.kandungan,
-                    kegunaan: lastScannedObatData.kegunaan,
-                    golongan: lastScannedObatData.golongan,
-                    aturanPakai: lastScannedObatData.aturanPakai,
-                    rak: rakVal
-                });
-            }
-
-            saveObatkuData(list);
-            const savedName = lastScannedObatData.nama;
-            closeObatPhotoModal();
-            clearObatkuSearch();
-            showModal('Tersimpan ke OBATKU', `Obat "${savedName}" berhasil disimpan lengkap dengan zat aktif, aturan pakai, & lokasi rak!`, 'success');
-        }
     </script>
 </body>
 </html>
