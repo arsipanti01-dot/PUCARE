@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PU CARE — Panti Utami Management</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js untuk Grafik Lingkaran Persentase -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Scrollbar halus untuk tabel */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== 1. PORTAL UTAMA (WELCOME SCREEN) ==================== -->
+    <section id="view-portal" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-4 sm:p-6">
+        <div class="max-w-4xl w-full mx-auto flex-1 flex flex-col justify-center">
+            <!-- Header Portal -->
+            <div class="text-center mb-8 sm:mb-12 fade-in">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-200 mb-4">
+                    <i data-lucide="cross" class="w-9 h-9"></i>
+                </div>
+                <p class="text-xs sm:text-sm font-bold tracking-widest text-emerald-600 uppercase mb-1">PU CARE — Sistem Manajemen Apotik</p>
+                <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Welcome Panti Utami Management</h1>
+                <p class="text-slate-500 text-sm sm:text-base mt-2 max-w-md mx-auto">Silakan pilih menu layanan operasional Apotik Panti Utami di bawah ini.</p>
+            </div>
+
+            <!-- 2 Kartu Menu Utama -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 max-w-3xl mx-auto w-full fade-in">
+                <!-- Menu 1: ABSENSI (Aktif) -->
+                <div onclick="openView('view-login')" class="group cursor-pointer bg-white rounded-3xl p-5 sm:p-6 shadow-md hover:shadow-xl border border-emerald-100 hover:border-emerald-300 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-4 right-4 bg-emerald-100 text-emerald-700 text-[11px] font-bold px-2.5 py-1 rounded-full">
+                        AKTIF
+                    </div>
+                    <!-- Area Gambar Custom (SVG / Upload Opsional) -->
+                    <div class="relative w-full h-40 sm:h-44 rounded-2xl bg-emerald-50 flex items-center justify-center overflow-hidden mb-5 border border-emerald-100">
+                        <img id="img-menu-absensi" src="" alt="Menu Absensi" class="hidden w-full h-full object-cover">
+                        <div id="svg-menu-absensi" class="flex flex-col items-center justify-center text-emerald-600">
+                            <svg class="w-20 h-20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="18" y="14" width="64" height="72" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="4"/>
+                                <circle cx="50" cy="42" r="14" fill="#10b981"/>
+                                <path d="M28 74C28 62.9543 37.8497 56 50 56C62.1503 56 72 62.9543 72 74" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+                                <circle cx="72" cy="70" r="13" fill="#ffffff" stroke="#059669" stroke-width="3"/>
+                                <path d="M67 70L71 74L78 66" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <!-- Tombol Ganti Gambar Custom -->
+                        <label onclick="event.stopPropagation()" class="absolute bottom-2 right-2 bg-white/90 hover:bg-white text-slate-600 text-[10px] font-semibold px-2.5 py-1.5 rounded-xl shadow cursor-pointer flex items-center gap-1 border border-slate-200">
+                            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Ganti Foto
+                            <input type="file" accept="image/*" class="hidden" onchange="changePortalImage(event, 'absensi')">
+                        </label>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 group-hover:text-emerald-600 transition-colors flex items-center gap-2">
+                            1. ABSENSI
+                            <i data-lucide="arrow-right" class="w-5 h-5 transform group-hover:translate-x-1 transition-transform"></i>
+                        </h2>
+                        <p class="text-slate-500 text-sm mt-1">Rekap harian bulanan, absen masuk/pulang dengan foto selfie & izin sakit.</p>
+                    </div>
+                </div>
+
+                <!-- Menu 2: OBATKU (Terkunci / Segera Hadir) -->
+                <div onclick="showModal('Info Pengembangan', 'Fitur Obatku sedang dalam tahap pengembangan dan belum dapat diakses saat ini.', 'info')" class="group cursor-pointer bg-slate-50/90 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 transition-all duration-300 flex flex-col justify-between relative overflow-hidden opacity-85 hover:opacity-100">
+                    <div class="absolute top-4 right-4 bg-slate-200 text-slate-600 text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3 h-3"></i> Segera Hadir
+                    </div>
+                    <!-- Area Gambar Custom (SVG / Upload Opsional) -->
+                    <div class="relative w-full h-40 sm:h-44 rounded-2xl bg-slate-100 flex items-center justify-center overflow-hidden mb-5 border border-slate-200 grayscale">
+                        <img id="img-menu-obatku" src="" alt="Menu Obatku" class="hidden w-full h-full object-cover">
+                        <div id="svg-menu-obatku" class="flex flex-col items-center justify-center text-slate-400">
+                            <svg class="w-20 h-20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="20" y="34" width="60" height="32" rx="16" transform="rotate(-35 20 34)" fill="#e2e8f0" stroke="#64748b" stroke-width="4"/>
+                                <path d="M40 20L58 46" stroke="#64748b" stroke-width="4"/>
+                                <circle cx="72" cy="70" r="14" fill="#cbd5e1"/>
+                                <path d="M72 64V76M66 70H78" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <!-- Tombol Ganti Gambar Custom -->
+                        <label onclick="event.stopPropagation()" class="absolute bottom-2 right-2 bg-white/90 hover:bg-white text-slate-500 text-[10px] font-semibold px-2.5 py-1.5 rounded-xl shadow cursor-pointer flex items-center gap-1 border border-slate-200">
+                            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Ganti Foto
+                            <input type="file" accept="image/*" class="hidden" onchange="changePortalImage(event, 'obatku')">
+                        </label>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-600 flex items-center gap-2">
+                            2. OBATKU
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">Manajemen stok, kasir obat, dan pencatatan inventaris apotik (Terkunci).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center py-4 text-xs text-slate-400">
+            &copy; 2026 Apotik Panti Utami — PU CARE Web App
+        </footer>
+    </section>
+
+    <!-- ==================== 2. HALAMAN LOGIN ABSENSI ==================== -->
+    <section id="view-login" class="hidden min-h-screen flex flex-col justify-center items-center bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-4">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-emerald-100 p-6 sm:p-8 fade-in">
+            <button onclick="openView('view-portal')" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-emerald-600 mb-6 transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Portal Utama
+            </button>
+
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 mb-3">
+                    <i data-lucide="user-check" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Login Absensi</h2>
+                <p class="text-sm text-slate-500 mt-1">Portal Kehadiran Karyawan Apotik Panti Utami</p>
+            </div>
+
+            <button onclick="loginAsKaryawan()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold py-4 px-5 rounded-2xl shadow-lg shadow-emerald-200 transition-all flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                        <i data-lucide="badge-check" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-base font-bold">Masuk sebagai Karyawan</div>
+                        <div class="text-xs text-emerald-100 font-normal">Posisi otomatis: Karyawan</div>
+                    </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+            <p class="text-center text-xs text-slate-400 mt-5">Klik tombol di atas untuk langsung menuju Dashboard Rekap Harian.</p>
+        </div>
+    </section>
+
+    <!-- ==================== 3. DASHBOARD UTAMA ABSENSI ==================== -->
+    <section id="view-dashboard" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-50">
+        <!-- Sidebar (Desktop) -->
+        <aside class="hidden md:flex md:flex-col md:w-64 bg-white border-r border-slate-200 min-h-screen sticky top-0 h-screen p-4 justify-between">
+            <div>
+                <div class="flex items-center gap-3 px-2 py-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow">
+                        <i data-lucide="cross" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-slate-900 leading-tight">PU CARE</h1>
+                        <p class="text-[11px] font-medium text-emerald-600">Posisi: Karyawan</p>
+                    </div>
+                </div>
+
+                <nav class="space-y-1.5">
+                    <button onclick="switchTab('tab-rekap')" id="nav-d-rekap" class="nav-btn-d w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all bg-emerald-50 text-emerald-700">
+                        <i data-lucide="pie-chart" class="w-5 h-5"></i> Rekap Harian
+                    </button>
+                    <button onclick="switchTab('tab-masuk')" id="nav-d-masuk" class="nav-btn-d w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="log-in" class="w-5 h-5"></i> Absen Masuk
+                    </button>
+                    <button onclick="switchTab('tab-pulang')" id="nav-d-pulang" class="nav-btn-d w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="log-out" class="w-5 h-5"></i> Absen Pulang
+                    </button>
+                    <button onclick="switchTab('tab-izin')" id="nav-d-izin" class="nav-btn-d w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="file-heart" class="w-5 h-5"></i> Izin / Sakit
+                    </button>
+                </nav>
+            </div>
+
+            <button onclick="openView('view-portal')" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors border border-slate-200">
+                <i data-lucide="home" class="w-4 h-4"></i> Keluar ke Portal
+            </button>
+        </aside>
+
+        <!-- Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-8">
+            <!-- Topbar Mobile & Desktop -->
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 sticky top-0 z-20 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="md:hidden w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+                        <i data-lucide="cross" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900">Rekap Harian</h2>
+                        <p class="text-[11px] text-slate-500" id="live-clock">Memuat waktu...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openView('view-portal')" class="md:hidden p-2 text-slate-500 hover:text-red-600 rounded-xl bg-slate-100">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="p-4 sm:p-6 max-w-5xl w-full mx-auto space-y-6">
+
+                <!-- TAB 1: REKAP HARIAN -->
+                <div id="tab-rekap" class="tab-content fade-in space-y-6">
+                    <!-- Kartu Ringkasan & Grafik Lingkaran -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col items-center justify-center">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3 self-start flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i> Grafik Kehadiran (1 Bulan)
+                            </h3>
+                            <div class="w-48 h-48 sm:w-52 sm:h-52 relative">
+                                <canvas id="attendanceChart"></canvas>
+                            </div>
+                            <div id="chart-legend" class="grid grid-cols-2 gap-2 w-full mt-4 text-xs">
+                                <!-- Diisi otomatis oleh JS -->
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 grid grid-cols-2 gap-3 sm:gap-4">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center mb-3">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-emerald-700">Hadir Tepat Waktu</p>
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-emerald-900 mt-0.5"><span id="stat-hadir-pct">0%</span></p>
+                                    <p class="text-xs text-emerald-600 mt-1"><span id="stat-hadir-cnt">0</span> kali (≤ 07:00)</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-amber-50 border border-amber-200 rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-3">
+                                    <i data-lucide="clock" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-amber-700">Terlambat</p>
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-amber-900 mt-0.5"><span id="stat-telat-pct">0%</span></p>
+                                    <p class="text-xs text-amber-600 mt-1"><span id="stat-telat-cnt">0</span> kali (> 07:00)</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-red-50 border border-red-200 rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                                <div class="w-9 h-9 rounded-xl bg-red-500 text-white flex items-center justify-center mb-3">
+                                    <i data-lucide="x-circle" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-red-700">Tanpa Keterangan</p>
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-red-900 mt-0.5"><span id="stat-alpha-pct">0%</span></p>
+                                    <p class="text-xs text-red-600 mt-1"><span id="stat-alpha-cnt">0</span> kali</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-blue-50 border border-blue-200 rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                                <div class="w-9 h-9 rounded-xl bg-blue-500 text-white flex items-center justify-center mb-3">
+                                    <i data-lucide="file-heart" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-blue-700">Izin / Sakit</p>
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-blue-900 mt-0.5"><span id="stat-izin-pct">0%</span></p>
+                                    <p class="text-xs text-blue-600 mt-1"><span id="stat-izin-cnt">0</span> kali</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Rekap Harian -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900">Riwayat Rekap Absen Harian</h3>
+                                <p class="text-xs text-slate-500">Status otomatis terupdate saat Anda mengirim absen.</p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                                    <tr>
+                                        <th class="py-3 px-4">Tanggal</th>
+                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-4">Nama / Shift</th>
+                                        <th class="py-3 px-4">Waktu & Lokasi</th>
+                                        <th class="py-3 px-4">Keterangan</th>
+                                        <th class="py-3 px-4 text-center">Foto</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rekap-table-body" class="divide-y divide-slate-100">
+                                    <!-- Diisi oleh JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: ABSEN MASUK -->
+                <div id="tab-masuk" class="tab-content hidden fade-in">
+                    <div class="max-w-lg mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="log-in" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Form Absen Masuk</h3>
+                                <p class="text-xs text-slate-500">≤ 07:00 = Hadir Tepat Waktu | > 07:00 = Terlambat</p>
+                            </div>
+                        </div>
+
+                        <form id="form-masuk" onsubmit="submitAbsen(event, 'masuk')" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Karyawan</label>
+                                <input type="text" id="masuk-nama" required placeholder="Masukkan nama lengkap" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Shift</label>
+                                <select id="masuk-shift" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                                    <option value="Shift 1 (Pagi)">Shift 1 (Pagi)</option>
+                                    <option value="Shift 2 (Siang)">Shift 2 (Siang)</option>
+                                    <option value="Shift 3 (Malam)">Shift 3 (Malam)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan</label>
+                                <textarea id="masuk-keterangan" rows="2" required placeholder="Contoh: Siap bertugas di apotik..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Selfie (Kamera Perangkat)</label>
+                                <label class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-emerald-300 rounded-2xl bg-emerald-50/50 hover:bg-emerald-50 cursor-pointer transition-colors relative overflow-hidden">
+                                    <img id="preview-masuk" src="" class="hidden w-full h-full object-cover">
+                                    <div id="placeholder-masuk" class="flex flex-col items-center text-emerald-700 p-4 text-center">
+                                        <i data-lucide="camera" class="w-8 h-8 mb-1.5"></i>
+                                        <span class="text-xs font-semibold">Ketuk untuk Buka Kamera Selfie</span>
+                                        <span class="text-[10px] text-emerald-600/80 mt-0.5">Otomatis menyimpan foto yang diambil</span>
+                                    </div>
+                                    <input type="file" id="masuk-foto" accept="image/*" capture="user" required class="hidden" onchange="handleImagePreview(event, 'masuk')">
+                                </label>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-200 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i> Kirim Absen Masuk
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TAB 3: ABSEN PULANG -->
+                <div id="tab-pulang" class="tab-content hidden fade-in">
+                    <div class="max-w-lg mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                            <div class="w-11 h-11 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center">
+                                <i data-lucide="log-out" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Form Absen Pulang</h3>
+                                <p class="text-xs text-slate-500">Catat waktu kepulangan beserta bukti selfie</p>
+                            </div>
+                        </div>
+
+                        <form id="form-pulang" onsubmit="submitAbsen(event, 'pulang')" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Karyawan</label>
+                                <input type="text" id="pulang-nama" required placeholder="Masukkan nama lengkap" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Shift</label>
+                                <select id="pulang-shift" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+                                    <option value="Shift 1 (Pagi)">Shift 1 (Pagi)</option>
+                                    <option value="Shift 2 (Siang)">Shift 2 (Siang)</option>
+                                    <option value="Shift 3 (Malam)">Shift 3 (Malam)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan</label>
+                                <textarea id="pulang-keterangan" rows="2" required placeholder="Contoh: Tugas selesai, serah terima aman..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Selfie (Kamera Perangkat)</label>
+                                <label class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-teal-300 rounded-2xl bg-teal-50/50 hover:bg-teal-50 cursor-pointer transition-colors relative overflow-hidden">
+                                    <img id="preview-pulang" src="" class="hidden w-full h-full object-cover">
+                                    <div id="placeholder-pulang" class="flex flex-col items-center text-teal-700 p-4 text-center">
+                                        <i data-lucide="camera" class="w-8 h-8 mb-1.5"></i>
+                                        <span class="text-xs font-semibold">Ketuk untuk Buka Kamera Selfie</span>
+                                        <span class="text-[10px] text-teal-600/80 mt-0.5">Otomatis menyimpan foto yang diambil</span>
+                                    </div>
+                                    <input type="file" id="pulang-foto" accept="image/*" capture="user" required class="hidden" onchange="handleImagePreview(event, 'pulang')">
+                                </label>
+                            </div>
+                            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-teal-200 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i> Kirim Absen Pulang
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TAB 4: IZIN / SAKIT -->
+                <div id="tab-izin" class="tab-content hidden fade-in">
+                    <div class="max-w-lg mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                            <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                                <i data-lucide="file-heart" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Form Izin / Sakit</h3>
+                                <p class="text-xs text-slate-500">Hanya mengisi Nama & Keterangan</p>
+                            </div>
+                        </div>
+
+                        <form id="form-izin" onsubmit="submitIzin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Karyawan</label>
+                                <input type="text" id="izin-nama" required placeholder="Masukkan nama lengkap" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan Izin / Sakit</label>
+                                <textarea id="izin-keterangan" rows="4" required placeholder="Tuliskan alasan izin atau sakit secara jelas..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i> Kirim Izin / Sakit
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- Bottom Navigation Bar (Khusus Mobile / Android) -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+            <button onclick="switchTab('tab-rekap')" id="nav-m-rekap" class="nav-btn-m flex flex-col items-center gap-0.5 text-emerald-600 px-3 py-1 rounded-xl">
+                <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Rekap</span>
+            </button>
+            <button onclick="switchTab('tab-masuk')" id="nav-m-masuk" class="nav-btn-m flex flex-col items-center gap-0.5 text-slate-400 px-3 py-1 rounded-xl">
+                <i data-lucide="log-in" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Masuk</span>
+            </button>
+            <button onclick="switchTab('tab-pulang')" id="nav-m-pulang" class="nav-btn-m flex flex-col items-center gap-0.5 text-slate-400 px-3 py-1 rounded-xl">
+                <i data-lucide="log-out" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Pulang</span>
+            </button>
+            <button onclick="switchTab('tab-izin')" id="nav-m-izin" class="nav-btn-m flex flex-col items-center gap-0.5 text-slate-400 px-3 py-1 rounded-xl">
+                <i data-lucide="file-heart" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Izin</span>
+            </button>
+        </nav>
+    </section>
+
+    <!-- ==================== MODAL NOTIFIKASI / PERINGATAN ==================== -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center fade-in">
+            <div id="modal-icon" class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-4 bg-emerald-100 text-emerald-600">
+                <i data-lucide="info" class="w-7 h-7"></i>
+            </div>
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-1.5">Informasi</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-6"></p>
+            <button onclick="closeModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl transition-colors">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // State data utama (disimpan di localStorage) — mulai kosong tanpa data dummy
+        const STORAGE_KEY = 'pu_care_attendance_v2';
+        let attendanceChart = null;
+        let photoBuffers = { masuk: '', pulang: '' };
+
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                return [];
+            }
+            try { return JSON.parse(raw); } catch { return []; }
+        }
+
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // Navigasi antar View Utama
+        function openView(viewId) {
+            document.querySelectorAll('#view-portal, #view-login, #view-dashboard').forEach(el => el.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function loginAsKaryawan() {
+            openView('view-dashboard');
+            switchTab('tab-rekap');
+            renderAll();
+        }
+
+        // Navigasi Tab di dalam Dashboard
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            const titles = {
+                'tab-rekap': 'Rekap Harian',
+                'tab-masuk': 'Absen Masuk',
+                'tab-pulang': 'Absen Pulang',
+                'tab-izin': 'Izin / Sakit'
+            };
+            document.getElementById('page-title').textContent = titles[tabId] || 'Dashboard';
+
+            // Update style tombol desktop
+            document.querySelectorAll('.nav-btn-d').forEach(btn => {
+                btn.classList.remove('bg-emerald-50', 'text-emerald-700');
+                btn.classList.add('text-slate-600');
+            });
+            const mapKey = tabId.replace('tab-', '');
+            const activeD = document.getElementById('nav-d-' + mapKey);
+            if (activeD) {
+                activeD.classList.add('bg-emerald-50', 'text-emerald-700');
+                activeD.classList.remove('text-slate-600');
+            }
+
+            // Update style tombol mobile
+            document.querySelectorAll('.nav-btn-m').forEach(btn => {
+                btn.classList.remove('text-emerald-600');
+                btn.classList.add('text-slate-400');
+            });
+            const activeM = document.getElementById('nav-m-' + mapKey);
+            if (activeM) {
+                activeM.classList.add('text-emerald-600');
+                activeM.classList.remove('text-slate-400');
+            }
+
+            if (tabId === 'tab-rekap') renderAll();
+        }
+
+        // Ganti gambar custom di Portal
+        function changePortalImage(event, key) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById(`img-menu-${key}`).src = e.target.result;
+                document.getElementById(`img-menu-${key}`).classList.remove('hidden');
+                document.getElementById(`svg-menu-${key}`).classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Preview foto selfie dari kamera
+        function handleImagePreview(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                photoBuffers[type] = e.target.result;
+                const img = document.getElementById(`preview-${type}`);
+                const ph = document.getElementById(`placeholder-${type}`);
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Helper Lokasi Real-time
+        function getLocationString() {
+            return new Promise(resolve => {
+                if (!navigator.geolocation) {
+                    resolve('Lokasi: Apotik Panti Utami');
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    pos => resolve(`Lat ${pos.coords.latitude.toFixed(4)}, Lng ${pos.coords.longitude.toFixed(4)}`),
+                    () => resolve('Apotik Panti Utami (GPS fallback)'),
+                    { timeout: 4000 }
+                );
+            });
+        }
+
+        // Submit Absen Masuk / Pulang
+        async function submitAbsen(event, type) {
+            event.preventDefault();
+            const data = loadData();
+            const todayStr = new Date().toISOString().split('T')[0];
+            const formLabel = type === 'masuk' ? 'Absen Masuk' : 'Absen Pulang';
+
+            // Validasi Duplikat Harian
+            const alreadyExists = data.some(r => r.date === todayStr && r.formStatus === formLabel);
+            if (alreadyExists) {
+                showModal(
+                    'Absen Ditolak',
+                    type === 'masuk' ? 'Kamu telah melakukan absen masuk hari ini' : 'Kamu telah melakukan absen pulang hari ini',
+                    'warning'
+                );
+                return;
+            }
+
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 5);
+            const locStr = await getLocationString();
+
+            const nama = document.getElementById(`${type}-nama`).value.trim();
+            const shift = document.getElementById(`${type}-shift`).value;
+            const keterangan = document.getElementById(`${type}-keterangan`).value.trim();
+            const foto = photoBuffers[type] || '';
+
+            let status = 'Pulang Tepat Waktu';
+            if (type === 'masuk') {
+                // Aturan: <= 07:00 Hadir Tepat Waktu, > 07:00 Terlambat
+                const isOnTime = now.getHours() < 7 || (now.getHours() === 7 && now.getMinutes() === 0);
+                status = isOnTime ? 'Hadir Tepat Waktu' : 'Terlambat';
+            }
+
+            data.unshift({
+                id: Date.now(),
+                date: todayStr,
+                posisi: 'Karyawan',
+                formStatus: formLabel,
+                status: status,
+                nama: nama,
+                shift: shift,
+                waktuTempat: `${todayStr} ${timeStr} WIB | ${locStr}`,
+                keterangan: keterangan,
+                foto: foto
+            });
+            saveData(data);
+
+            // Bersihkan form & preview foto otomatis
+            document.getElementById(`form-${type}`).reset();
+            photoBuffers[type] = '';
+            document.getElementById(`preview-${type}`).src = '';
+            document.getElementById(`preview-${type}`).classList.add('hidden');
+            document.getElementById(`placeholder-${type}`).classList.remove('hidden');
+
+            showModal('Berhasil!', `${formLabel} berhasil dicatat dengan status: ${status}`, 'success');
+            switchTab('tab-rekap');
+        }
+
+        // Submit Izin / Sakit
+        function submitIzin(event) {
+            event.preventDefault();
+            const data = loadData();
+            const todayStr = new Date().toISOString().split('T')[0];
+            const nama = document.getElementById('izin-nama').value.trim();
+            const keterangan = document.getElementById('izin-keterangan').value.trim();
+
+            data.unshift({
+                id: Date.now(),
+                date: todayStr,
+                posisi: 'Karyawan',
+                formStatus: 'Izin/Sakit',
+                status: 'Izin / Sakit',
+                nama: nama,
+                shift: '-',
+                waktuTempat: '-',
+                keterangan: keterangan,
+                foto: ''
+            });
+            saveData(data);
+
+            document.getElementById('form-izin').reset();
+            showModal('Berhasil!', 'Pengajuan Izin / Sakit berhasil disimpan.', 'success');
+            switchTab('tab-rekap');
+        }
+
+        // Badge Status Warna
+        function getStatusBadge(status) {
+            if (status === 'Hadir Tepat Waktu' || status === 'Pulang Tepat Waktu') {
+                return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">${status}</span>`;
+            }
+            if (status === 'Terlambat') {
+                return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">${status}</span>`;
+            }
+            if (status === 'Izin / Sakit') {
+                return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">${status}</span>`;
+            }
+            return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-700">${status}</span>`;
+        }
+
+        // Render Statistik, Grafik, Tabel Rekap & Tabel HRD
+        // Render Statistik, Grafik, dan Tabel Rekap
+        function renderAll() {
+            const data = loadData();
+
+            // Hitung statistik untuk grafik lingkaran
+            const counts = {
+                hadir: data.filter(d => d.status === 'Hadir Tepat Waktu').length,
+                telat: data.filter(d => d.status === 'Terlambat').length,
+                alpha: data.filter(d => d.status === 'Tanpa Keterangan').length,
+                izin: data.filter(d => d.status === 'Izin / Sakit').length
+            };
+            const rawTotal = counts.hadir + counts.telat + counts.alpha + counts.izin;
+            const total = rawTotal || 1;
+
+            const pctHadir = rawTotal ? Math.round((counts.hadir / total) * 100) : 0;
+            const pctTelat = rawTotal ? Math.round((counts.telat / total) * 100) : 0;
+            const pctAlpha = rawTotal ? Math.round((counts.alpha / total) * 100) : 0;
+            const pctIzin = rawTotal ? Math.round((counts.izin / total) * 100) : 0;
+
+            document.getElementById('stat-hadir-pct').textContent = pctHadir + '%';
+            document.getElementById('stat-hadir-cnt').textContent = counts.hadir;
+            document.getElementById('stat-telat-pct').textContent = pctTelat + '%';
+            document.getElementById('stat-telat-cnt').textContent = counts.telat;
+            document.getElementById('stat-alpha-pct').textContent = pctAlpha + '%';
+            document.getElementById('stat-alpha-cnt').textContent = counts.alpha;
+            document.getElementById('stat-izin-pct').textContent = pctIzin + '%';
+            document.getElementById('stat-izin-cnt').textContent = counts.izin;
+
+            // Update Legend
+            document.getElementById('chart-legend').innerHTML = `
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Hadir (${pctHadir}%)</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Terlambat (${pctTelat}%)</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Tanpa Ket. (${pctAlpha}%)</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Izin/Sakit (${pctIzin}%)</div>
+            `;
+
+            // Render Chart.js (tampilkan status kosong netral jika belum ada data)
+            const ctx = document.getElementById('attendanceChart').getContext('2d');
+            if (attendanceChart) attendanceChart.destroy();
+            if (rawTotal === 0) {
+                attendanceChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Belum ada data'],
+                        datasets: [{
+                            data: [1],
+                            backgroundColor: ['#e2e8f0'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { enabled: false }
+                        }
+                    }
+                });
+            } else {
+                attendanceChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Hadir Tepat Waktu', 'Terlambat', 'Tanpa Keterangan', 'Izin / Sakit'],
+                        datasets: [{
+                            data: [counts.hadir, counts.telat, counts.alpha, counts.izin],
+                            backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#3b82f6'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            // Render Tabel Rekap Harian
+            const rekapBody = document.getElementById('rekap-table-body');
+            if (data.length === 0) {
+                rekapBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 px-4 text-center text-slate-400">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <i data-lucide="clipboard-list" class="w-8 h-8 text-slate-300"></i>
+                                <span class="text-sm font-medium text-slate-500">Belum ada data absensi</span>
+                                <span class="text-xs text-slate-400">Silakan lakukan Absen Masuk, Absen Pulang, atau Izin/Sakit.</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+            } else {
+                rekapBody.innerHTML = data.map(r => `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3 px-4 font-semibold text-slate-700 whitespace-nowrap">${r.date}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">${getStatusBadge(r.status)}</td>
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-slate-800">${r.nama}</div>
+                            <div class="text-xs text-slate-500">${r.shift}</div>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-slate-600">${r.waktuTempat}</td>
+                        <td class="py-3 px-4 text-xs text-slate-600">${r.keterangan}</td>
+                        <td class="py-3 px-4 text-center">
+                            ${r.foto ? `<img src="${r.foto}" class="w-10 h-10 object-cover rounded-lg mx-auto border border-slate-200 shadow-sm">` : '<span class="text-xs text-slate-400">-</span>'}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Modal Kustom
+        function showModal(title, message, type = 'info') {
+            const iconWrap = document.getElementById('modal-icon');
+            if (type === 'warning') {
+                iconWrap.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-4 bg-red-100 text-red-600';
+                iconWrap.innerHTML = '<i data-lucide="alert-triangle" class="w-7 h-7"></i>';
+            } else if (type === 'success') {
+                iconWrap.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-4 bg-emerald-100 text-emerald-600';
+                iconWrap.innerHTML = '<i data-lucide="check-circle-2" class="w-7 h-7"></i>';
+            } else {
+                iconWrap.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-4 bg-sky-100 text-sky-600';
+                iconWrap.innerHTML = '<i data-lucide="info" class="w-7 h-7"></i>';
+            }
+            lucide.createIcons();
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Jam Real-time di Header
+        function updateClock() {
+            const now = new Date();
+            const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            document.getElementById('live-clock').textContent = now.toLocaleDateString('id-ID', opts) + ' WIB';
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
