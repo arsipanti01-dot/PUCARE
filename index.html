@@ -407,7 +407,6 @@
                                 <select id="masuk-shift" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
                                     <option value="Shift 1 (Pagi)">Shift 1 (Pagi)</option>
                                     <option value="Shift 2 (Siang)">Shift 2 (Siang)</option>
-                                    <option value="Shift 3 (Malam)">Shift 3 (Malam)</option>
                                 </select>
                             </div>
                             <div>
@@ -456,7 +455,6 @@
                                 <select id="pulang-shift" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
                                     <option value="Shift 1 (Pagi)">Shift 1 (Pagi)</option>
                                     <option value="Shift 2 (Siang)">Shift 2 (Siang)</option>
-                                    <option value="Shift 3 (Malam)">Shift 3 (Malam)</option>
                                 </select>
                             </div>
                             <div>
@@ -808,13 +806,23 @@
             lucide.createIcons();
         }
 
+        // Helper tanggal lokal WIB (Asia/Jakarta) format YYYY-MM-DD
+        function getTodayWIB(dateObj = new Date()) {
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Jakarta',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(dateObj);
+        }
+
         // Submit Absen Masuk / Pulang
         async function submitAbsen(event, type) {
             event.preventDefault();
             const formEl = event.target;
             const data = loadData();
             const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
+            const todayStr = getTodayWIB(now);
             const formLabel = type === 'masuk' ? 'Absen Masuk' : 'Absen Pulang';
             const defaultBtnText = type === 'masuk' ? 'Kirim Absen Masuk' : 'Kirim Absen Pulang';
 
@@ -904,7 +912,7 @@
             const defaultBtnText = 'Kirim Izin / Sakit';
             const data = loadData();
             const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
+            const todayStr = getTodayWIB(now);
             const timeStr = now.toTimeString().slice(0, 5);
 
             const nama = document.getElementById('izin-nama').value.trim();
